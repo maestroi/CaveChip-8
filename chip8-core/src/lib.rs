@@ -1,0 +1,257 @@
+//! Minimal CHIP-8 emulator core (no external deps).
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Quirks {
+    pub shift_reset_vf: bool,
+    pub load_store_increment: bool,
+    pub jump_with_offset: bool,
+    pub wrap_clip: bool, // true = clip, false = wrap
+}
+
+impl Default for Quirks {
+    fn default() -> Self {
+        Quirks {
+            shift_reset_vf: false,
+            load_store_increment: false,
+            jump_with_offset: false,
+            wrap_clip: true,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Cpu {
+    pub memory: [u8; 4096],
+    pub v: [u8; 16],
+    pub i: u16,
+    pub pc: u16,
+    pub stack: [u16; 16],
+    pub sp: usize,
+    pub delay: u8,
+    pub sound: u8,
+    pub screen: [bool; 64 * 32],
+    pub keys: [bool; 16],
+    pub quirks: Quirks,
+    pub halted: bool,
+}
+
+impl Cpu {
+    pub fn new() -> Self {
+        Cpu {
+            memory: [0u8; 4096],
+            v: [0u8; 16],
+            i: 0,
+            pc: 0x200,
+            stack: [0u16; 16],
+            sp: 0,
+            delay: 0,
+            sound: 0,
+            screen: [false; 64 * 32],
+            keys: [false; 16],
+            quirks: Quirks::default(),
+            halted: false,
+        }
+    }
+
+    pub fn load_rom(&mut self, rom: &[u8]) {
+        assert!(rom.len() <= 4096 - 0x200);
+        self.memory[0x200..0x200 + rom.len()].copy_from_slice(rom);
+    }
+
+    fn fetch(&self) -> u16 {
+        let p = self.pc as usize;
+        (self.memory[p] as u16) << 8 | self.memory[p + 1] as u16
+    }
+
+    pub fn step(&mut self) {
+        let op = self.fetch();
+        self.pc = self.pc.wrapping_add(2);
+        let x = ((op >> 8) & 0xF) as usize;
+        let y = ((op >> 4) & 0xF) as usize;
+        let n = (op & 0xF) as u8;
+        let nn = (op & 0xFF) as u8;
+        let nnn = op & 0xFFF;
+        let _ = n;
+        match op & 0xF000 {
+            0x0000 => match op & 0x00FF {
+                0x00E0 => self.screen = [false; 64 * 32],
+                0x00EE => {
+                    self.sp = self.sp.saturating_sub(1);
+                    self.pc = self.stack[self.sp];
+                }
+                _ => {}
+            },
+            0x1000 => self.pc = nnn,
+            0x2000 => {
+                self.stack[self.sp] = self.pc;
+                self.sp += 1;
+                self.pc = nnn;
+            }
+            0x3000 => {
+                if self.v[x] == nn {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            0x4000 => {
+                if self.v[x] != nn {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            0x5000 => {
+                if self.v[x] == self.v[y] {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            0x6000 => self.v[x] = nn,
+            0x7000 => self.v[x] = self.v[x].wrapping_add(nn),
+            0x8000 => match op & 0x0F {
+                0x0 => self.v[x] = self.v[y],
+                0x1 => self.v[x] |= self.v[y],
+                0x2 => self.v[x] &= self.v[y],
+                0x3 => self.v[x] ^= self.v[y],
+                0x4 => {
+                    let r = self.v[x] as u16 + self.v[y] as u16;
+                    self.v[0xF] = if r > 0xFF { 1 } else { 0 };
+                    self.v[x] = r as u8;
+                }
+                0x5 => {
+                    let r = self.v[x] as i16 - self.v[y] as i16;
+                    self.v[0xF] = if self.v[x] >= self.v[y] { 1 } else { 0 };
+                    self.v[x] = r as u8;
+                }
+                0x6 => {
+                    let b = self.v[x] & 1;
+                    self.v[0xF] = b;
+                    self.v[x] >>= 1;
+                    if self.quirks.shift_reset_vf {
+                        self.v[0xF] = 0;
+                    }
+                }
+                0x7 => {
+                    let r = self.v[y] as i16 - self.v[x] as i16;
+                    self.v[0xF] = if self.v[y] >= self.v[x] { 1 } else { 0 };
+                    self.v[x] = r as u8;
+                }
+                0xE => {
+                    let b = (self.v[x] >> 7) & 1;
+                    self.v[0xF] = b;
+                    self.v[x] <<= 1;
+                    if self.quirks.shift_reset_vf {
+                        self.v[0xF] = 0;
+                    }
+                }
+                _ => {}
+            },
+            0x9000 => {
+                if self.v[x] != self.v[y] {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            0xA000 => {
+                self.i = nnn;
+            }
+            0xB000 => {
+                self.pc = self.v[0] as u16 + nnn;
+            }
+            0xC000 => {
+                self.v[x] = nn & rand8();
+            }
+            0xD000 => self.draw(x, y, n),
+            0xE000 => match op & 0x00FF {
+                0x009E => {
+                    if self.keys[self.v[x] as usize % 16] {
+                        self.pc = self.pc.wrapping_add(2);
+                    }
+                }
+                0x00A1 if !self.keys[self.v[x] as usize % 16] => {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+                _ => {}
+            },
+            0xF000 => match op & 0x00FF {
+                0x0007 => self.v[x] = self.delay,
+                0x000A => {
+                    // wait for key press (non-blocking headless: pick key 0 if any, else 0)
+                    let pressed = self.keys.iter().position(|&k| k);
+                    self.v[x] = pressed.unwrap_or(0) as u8;
+                }
+                0x0015 => self.delay = self.v[x],
+                0x0018 => self.sound = self.v[x],
+                0x001E => self.delay = self.delay.wrapping_add(self.v[x]),
+                0x001F => self.sound = self.sound.wrapping_add(self.v[x]),
+                _ => {}
+            },
+            _ => {}
+        }
+    }
+
+    fn draw(&mut self, x: usize, y: usize, n: u8) {
+        let vx = self.v[x] as usize;
+        let vy = self.v[y] as usize;
+        let mut vf_xor = false;
+        for row in 0..n as usize {
+            let sprite = self.memory[(self.i as usize + row) % 4096];
+            for col in 0..8 {
+                if sprite & (0x80 >> col) != 0 {
+                    let sx = vx.wrapping_add(col);
+                    let sy = vy.wrapping_add(row);
+                    let (sx, sy) = if self.quirks.wrap_clip {
+                        if sx >= 64 || sy >= 32 {
+                            continue;
+                        }
+                        (sx, sy)
+                    } else {
+                        (sx % 64, sy % 32)
+                    };
+                    let idx = sy * 64 + sx;
+                    if self.screen[idx] {
+                        vf_xor = true;
+                    }
+                    self.screen[idx] = !self.screen[idx];
+                }
+            }
+        }
+        self.v[0xF] = if vf_xor { 1 } else { 0 };
+    }
+
+    pub fn tick_timers(&mut self) {
+        if self.delay > 0 {
+            self.delay -= 1;
+        }
+        if self.sound > 0 {
+            self.sound -= 1;
+        }
+    }
+
+    pub fn run_frame(&mut self, instructions: usize) {
+        for _ in 0..instructions {
+            if self.halted {
+                return;
+            }
+            self.step();
+        }
+        self.tick_timers();
+    }
+
+    pub fn non_blank(&self) -> bool {
+        self.screen.iter().any(|&p| p)
+    }
+}
+
+impl Default for Cpu {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+fn rand8() -> u8 {
+    // deterministic-ish LCG seeded once per process; fine for headless runs
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static SEED: AtomicU32 = AtomicU32::new(0x12345678);
+    let s = SEED
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
+            Some(v.wrapping_mul(1664525).wrapping_add(1013904223))
+        })
+        .unwrap_or(0x12345678);
+    (s >> 24) as u8
+}
