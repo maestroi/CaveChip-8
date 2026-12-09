@@ -1,0 +1,4 @@
+- https://github.com/Timendus/chip8-test-suite — primary source/docs for the 1–7 test ROMs (GPL-3.0), incl. expected pass screens.
+- https://github.com/JohnEarnest/chip8Archive — source of the br8kout / danm8ku game ROMs (CC0).
+- https://en.wikipedia.org/wiki/CHIP-8 — overview of the CHIP-8 instruction set and 64x32 display (primary-adjacent reference).
+- https://en.wikipedia.org/wiki/Timendus — attribution/context for the Timendus test suite.
