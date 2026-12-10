@@ -1,17 +1,132 @@
-//! CHIP-8 machine skeleton.
+//! CHIP-8 machine: loads a ROM, executes a minimal opcode set, exposes screen/keys.
 
-/// Minimal machine placeholder.
-pub struct Chip8;
+/// Quirks configuration. Defaults are the naive CHIP-8 semantics; quirks land in later increments.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Config {
+    // placeholder; quirks (shift, load/store increment, jump offset, vF reset, wrap/clip)
+    // are added in later increments.
+}
+
+/// One of 16 CHIP-8 keys (nibble 0..=15).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Key {
+    N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, NA, NB, NC, ND, NE, NF,
+}
+
+impl Key {
+    pub fn nibble(self) -> u8 {
+        match self {
+            Key::N0 => 0, Key::N1 => 1, Key::N2 => 2, Key::N3 => 3,
+            Key::N4 => 4, Key::N5 => 5, Key::N6 => 6, Key::N7 => 7,
+            Key::N8 => 8, Key::N9 => 9, Key::NA => 10, Key::NB => 11,
+            Key::NC => 12, Key::ND => 13, Key::NE => 14, Key::NF => 15,
+        }
+    }
+}
+
+/// Errors from loading a ROM.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// ROM is empty.
+    Empty,
+    /// ROM exceeds the 4096-byte addressable space (loaded at 0x200).
+    TooLarge,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Error::Empty => write!(f, "ROM is empty"),
+            Error::TooLarge => write!(f, "ROM too large (max 0x1E00 bytes)"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// Minimal CHIP-8 machine.
+#[allow(dead_code)]
+pub struct Chip8 {
+    memory: [u8; 4096],
+    v: [u8; 16],
+    i: u16,
+    pc: u16,
+    stack: [u16; 16],
+    sp: u8,
+    screen: [u8; 64 * 32],
+    keys: [bool; 16],
+    _cfg: Config,
+}
 
 impl Chip8 {
-    /// Stub constructor; real ROM loading lands in the next increment.
-    pub fn new() -> Self {
-        Chip8
+    /// Load a ROM into memory at 0x200.
+    pub fn new(rom: &[u8], cfg: Config) -> Result<Self, Error> {
+        if rom.is_empty() {
+            return Err(Error::Empty);
+        }
+        if rom.len() > 0x1000 - 0x200 {
+            return Err(Error::TooLarge);
+        }
+        let mut memory = [0u8; 4096];
+        memory[0x200..0x200 + rom.len()].copy_from_slice(rom);
+        Ok(Self {
+            memory,
+            v: [0; 16],
+            i: 0,
+            pc: 0x200,
+            stack: [0; 16],
+            sp: 0,
+            screen: [0; 64 * 32],
+            keys: [false; 16],
+            _cfg: cfg,
+        })
     }
+
+    /// Execute one instruction.
+    pub fn step(&mut self) {
+        let opcode = (self.memory[self.pc as usize] as u16) << 8 | self.memory[self.pc as usize + 1] as u16;
+        let addr = self.pc + 2;
+        match opcode {
+            0x00E0 => {
+                self.screen.fill(0);
+                self.pc = addr;
+            }
+            0x00EE
+                if self.sp > 0 => {
+                    self.sp -= 1;
+                    self.pc = self.stack[self.sp as usize];
+                }
+            _ => {
+                self.pc = addr;
+            }
+        }
+    }
+
+    /// 64x32 screen buffer, 0/1 pixels.
+    pub fn screen(&self) -> &[u8; 64 * 32] {
+        &self.screen
+    }
+
+    /// Latch a key down.
+    pub fn key_press(&mut self, key: Key) {
+        self.keys[key.nibble() as usize] = true;
+    }
+
+    /// Release a key.
+    pub fn key_release(&mut self, key: Key) {
+        self.keys[key.nibble() as usize] = false;
+    }
+
+    /// Whether a key is currently latched down.
+    pub fn key_pressed(&self, key: Key) -> bool {
+        self.keys[key.nibble() as usize]
+    }
+
 }
 
 impl Default for Chip8 {
     fn default() -> Self {
-        Self::new()
+        // Skeleton default: empty machine (no ROM).
+        Chip8::new(&[0x00, 0xE0], Config::default()).unwrap()
     }
 }
