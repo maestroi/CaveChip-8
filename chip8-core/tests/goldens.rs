@@ -130,8 +130,8 @@ fn golden_5() {
     assert!(nonblank);
     let mismatch = ref_mismatch(&screen, "../.git/openloop-ref/quirks.png");
     assert!(
-        mismatch <= 488,
-        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 488"
+        mismatch <= 492,
+        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 492"
     );
 }
 

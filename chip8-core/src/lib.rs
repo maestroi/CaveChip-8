@@ -145,13 +145,15 @@ impl Cpu {
                 }
                 0x4 => {
                     let r = self.v[x] as u16 + self.v[y] as u16;
-                    self.v[0xF] = if r > 0xFF { 1 } else { 0 };
+                    let flag = if r > 0xFF { 1 } else { 0 };
                     self.v[x] = r as u8;
+                    self.v[0xF] = flag;
                 }
                 0x5 => {
                     let r = self.v[x] as i16 - self.v[y] as i16;
-                    self.v[0xF] = if self.v[x] >= self.v[y] { 1 } else { 0 };
+                    let flag = if self.v[x] >= self.v[y] { 1 } else { 0 };
                     self.v[x] = r as u8;
+                    self.v[0xF] = flag;
                 }
                 0x6 => {
                     if self.quirks.shift_v_x_only {
@@ -169,8 +171,9 @@ impl Cpu {
                 }
                 0x7 => {
                     let r = self.v[y] as i16 - self.v[x] as i16;
-                    self.v[0xF] = if self.v[y] >= self.v[x] { 1 } else { 0 };
+                    let flag = if self.v[y] >= self.v[x] { 1 } else { 0 };
                     self.v[x] = r as u8;
+                    self.v[0xF] = flag;
                 }
                 0xE => {
                     if self.quirks.shift_v_x_only {

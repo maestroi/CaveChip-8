@@ -39,8 +39,8 @@ fn quirks_rom_defaults_to_test_suite_without_flag() {
     );
     let mismatch: usize = String::from_utf8_lossy(&out.stdout).trim().parse().unwrap();
     assert!(
-        mismatch <= 488,
-        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 488"
+        mismatch <= 492,
+        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 492"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

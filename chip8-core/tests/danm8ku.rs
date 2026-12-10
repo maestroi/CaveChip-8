@@ -9,7 +9,7 @@ fn fnv1a(bytes: &[bool]) -> u64 {
     h
 }
 
-const GOLDEN_HASH: u64 = 0x1b1d9864d950c6e5;
+const GOLDEN_HASH: u64 = 0xce9330caa57637b5;
 
 #[test]
 fn danm8ku_frame_matches_golden() {
