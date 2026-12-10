@@ -13,14 +13,6 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [!] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
 
 ## Group 1 — MVP: real core, headless screenshots (M2, M3)
-- [x] `chip8-core`: set-I / jump / rand opcodes — 0xA000 (set I), 0xB000 (jump to I+V[x], jump-with-offset quirk), 0xC000 (rand & imm); unit tests.
-- [x] `chip8-core`: logic opcodes 0x8000–0x8005 — 0x8000 (set), 0x8001 (or), 0x8002 (and), 0x8003 (xor), 0x8004 (add, vF reset + wrap quirk), 0x8005 (sub, vF reset + wrap quirk); unit tests.
-- [x] `chip8-core`: shift/sub-borrow opcodes 0x8xxx — 0x8006 (shr, vF reset + wrap/clip quirk), 0x8007 (sub, vF reset + borrow quirk), 0x800E (shl, vF reset + wrap/clip quirk); unit tests.
-- [x] `chip8-core`: subroutines + display — 0x00EE (return), 0xDxxx (display, wrap/clip quirk); unit tests.
-- [x] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
-- [x] `chip8-core`: 0xE0xx skip-if-key-pressed in `step()` (chip8-core/src/lib.rs) — `0xEx9E` skip if V[x]'s key pressed, `0xExA1` skip if not pressed, key = V[x] & 0x0F (x = bits 8-11), skip pc = addr+2; unit tests in chip8-core/tests/.
-- [x] `chip8-core`: 0xF018 in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — sound_timer = V[x]; unit test.
-- [x] `chip8-core`: 0xF01E in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — i += V[x] (reference + repo ROMs, e.g. 6-keypad.ch8 `f01e`/`f51e`, use this; the prior plan text "key press -> V[x]" was wrong — get-key is 0xF00A); unit test.
 - [x] `chip8-core`: 0xF01F in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — V[x] = next_rand(); unit test.
 - [x] `chip8-cli` headless runner: render + eyeball the IBM frame — run the acceptance command, render the PPM via python to PNG, view it, compare against the known-good `1-chip8-logo.ch8` render; confirm the IBM logo is visible; record what looks right/wrong in NOTES.md.
 - [x] `chip8-core`/`chip8-cli`: resolve the stray right-edge column — verify sprites 4/5 (0x266/0x275 at x=41/x=49) are the ROM's intended output (the ROM draws 6 sprites; same draw path as the known-good logo); fix `chip8-core/src/lib.rs` 0xDxxx draw ONLY if a bug is found; record the verdict in NOTES.md and mark this increment done.
