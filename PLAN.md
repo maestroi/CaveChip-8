@@ -4,7 +4,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 
 ## Milestones (ACCEPTANCE.md §2)
 - M1 Build: `cargo build` / `cargo test` pass.
-- M2 Test ROMs pass: `chip8-cli --frames N --screenshot out.ppm roms/<n>-*.ch8` exits 0, non-blank 64x32 frame; 1/2 render logos, 3/4/5/6/7 render pass text / known screens; goldens recorded.
+- M2 Test ROMs pass: `chip8-cli --frames N --screenshot out.ppm roms/<n>-*.ch8` exits 0, non-blank 64x32 frame; 1/2 render logos, 3/4/5/6 render pass text / known screens, 7-beep asserts sound-timer state (not non-blank); goldens recorded.
 - M3 Game runs: `chip8-cli --input keys.txt --frames 200 --screenshot out.ppm roms/br8kout.ch8` → title non-blank, post-input frame differs, goldens recorded.
 - M4 Terminal play: `--tui roms/br8kout.ch8` → half-block 64x32 screen, 1234/QWER/ASDF/ZXCV keyboard, ~60Hz timers, exits on Esc.
 - M5 Evidence: scripts/evidence.sh runs from verify.sh, writes frame.ppm + evidence.txt to git-dir/openloop-evidence/, ratchet in evidence.min raised, real output in NOTES.md.
@@ -19,6 +19,10 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: jump opcodes (JP, JMP-with-offset) + unit tests.
 - [x] M2: load/store opcodes (load immediate, load register, store register) + unit tests.
 - [x] M2: skip-key opcodes (skip on key, skip on non-key) + unit tests.
+- [ ] M2: wire ROMs 3–5 end-to-end — implement the remaining unimplemented opcode arms in `chip8-core/src/lib.rs` (0x0000-family at line 82; 0xF000-family at line 200) so `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/corax.ppm roms/3-corax+.ch8` and `... roms/5-quirks.ch8` exit 0 with non-blank frames.
+- [ ] M2: ROM 3-corax+ fails — `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/3-corax+.ch8` exits 101, panics at chip8-core/src/lib.rs:200 ("not implemented: opcode not yet implemented", 0xF000-family). Implement the missing 0xF000 arms (e.g. FX1A/FX33) in chip8-core/src/lib.rs; must exit 0 with non-blank frame.
+- [ ] M2: ROM 5-quirks fails — `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/5-quirks.ch8` exits 101, panics at chip8-core/src/lib.rs:82 (0x0000-family). Implement/fix the missing 0x0000-family arm in chip8-core/src/lib.rs; must exit 0 with non-blank frame.
+- [ ] M2: ROM 7-beep check is weak — frame is all-black (0/2048 px) yet exit 0; verify the beep ROM's expected behavior (sound timer, no screen) and assert the right thing (sound/timer state, not non-blank) in chip8-cli/src/main.rs + a golden frame or unit test; `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/beep.ppm roms/7-beep.ch8` must exit 0 and the recorded reference/test must match.
 - [ ] M2: 8xy draw opcode (with wrap/clip quirk) + unit tests.
 - [ ] M2: display/timer tick + delay/sound timer opcodes (FX07, FX15, FX18, FX1E, FX1F) + unit tests.
 - [ ] M2: stack + keypad opcodes (CALL, RET, FX0A, FX1A) + unit tests.

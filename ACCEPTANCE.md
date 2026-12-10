@@ -8,7 +8,7 @@
 
 ## 2. Milestones (in order)
 M1 Build: `cargo build` → succeeds, `cargo test` passes. [from memory of Rust workspace]
-M2 Test ROMs pass: `cargo run --bin chip8-cli -- --frames N --screenshot out.ppm roms/<n>-*.ch8` → exits 0, non-blank 64x32 frame; 1/2 render a logo (CHIP-8 / IBM logo), 3/4/5/6/7 render their pass text ("All pass" / checkmark style) or known screens. [from memory] Check: frame differs from blank; reference comparison once goldens are recorded.
+M2 Test ROMs pass: `cargo run --bin chip8-cli -- --frames N --screenshot out.ppm roms/<n>-*.ch8` → exits 0, non-blank 64x32 frame; 1/2 render a logo (CHIP-8 / IBM logo), 3/4/5/6 render their pass text ("All pass" / checkmark style) or known screens. 7-beep: the Timendus beep ROM exercises the sound timer and legitimately renders nothing — do not assert non-blank for it; assert exit 0 + sound-timer state / golden frame instead. [from memory] Check: frame differs from blank; reference comparison once goldens are recorded.
 M3 Game runs: `chip8-cli --input keys.txt --frames 200 --screenshot out.ppm roms/br8kout.ch8` → title screen non-blank, then after scripted moves + a shot the frame differs (non-blank, not identical). [from memory: breakout title screen with a paddle and ball; shot = paddle/ball move]
 M4 Terminal play: `chip8-cli --tui roms/br8kout.ch8` → 64x32 half-block screen renders, keyboard 1234/QWER/ASDF/ZXCV works, exits on Esc. [from memory]
 M5 Evidence: scripts/evidence.sh exists, runs from verify.sh, writes frame.ppm + evidence.txt to git-dir/openloop-evidence/, ratchet in evidence.min raised — real output pasted in NOTES.md.

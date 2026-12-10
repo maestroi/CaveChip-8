@@ -1,14 +1,15 @@
-# CHECKS — cavechip-8 (as of 2026-12-09, bootstrap state)
+# CHECKS — cavechip-8 (updated 2026-12-10)
 
-No ground-truth check passes yet — no emulator code exists (no Cargo.toml, no CLI).
+- **verify.sh**: `sh verify.sh` — exit 0 (fmt/clippy/build/test all pass).
+- **logo golden hash**: `cargo test -p chip8-core --test logo` — exit 0; logo ROM frame matches recorded FNV-1a hash (0xc5ca8a7e88b3f661).
+- **arith/logic tests**: `cargo test -p chip8-core --test arith` — exit 0 (16 tests, exact v[x]/VF/skip-PC).
+- **jump tests**: `cargo test -p chip8-core --test jump` — exit 0 (5 tests, JP/Bnnn incl. jump-with-offset quirk).
+- **skip-key tests**: `cargo test -p chip8-core --test skip_key` — exit 0 (5 tests, 0xE09E/0xE0A1).
+- **ROM 1-chip8-logo**: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8` — exit 0, P6 64x32, 520/2048 px non-blank. WEAK (non-blank only; no golden-frame hash for the ROM itself).
+- **ROM 2-ibm-logo**: same pattern — exit 0, 230/2048 px non-blank. WEAK.
+- **ROM 4-flags**: same pattern — exit 0, 457/2048 px non-blank. WEAK.
+- **ROM 6-keypad**: same pattern — exit 0, 46/2048 px non-blank. WEAK.
+- **ROM 7-beep**: same pattern — exit 0 but frame all-black (0/2048 px). WEAK/FAILING as a non-blank check (beep ROM may legitimately render nothing; needs a sound/timer-state assertion).
+- **Games (headless, no input)**: `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/br8kout.ch8` and `... roms/danm8ku.ch8` — exit 0; br8kout 13/2048 px, danm8ku 540/2048 px. WEAK (no scripted input, no golden frame).
 
-- **verify.sh**: `sh verify.sh` — currently FAILS fast ("no Cargo.toml").
-- **Evidence script**: `scripts/evidence.sh` — missing, not runnable.
-- **Test ROMs (1–7)**: `chip8-cli --frames N --screenshot out.ppm roms/<n>-*.ch8` — CLI missing, not runnable.
-- **Games (br8kout, danm8ku)**: headless screenshot + input-script differ-check — CLI missing, not runnable.
-
-When a check passes, replace its line with `- **name**: `command`` (exit 0).
-- **logo frame golden**: `cargo test -p chip8-core --test logo` (exit 0 = pass) — logo ROM renders a non-blank 64x32 frame whose hash matches the recorded golden (fails on blank/broken frame).
-- **arith/logic unit tests**: `cargo test -p chip8-core --test arith` (exit 0 = pass; 16 tests assert exact v[x]/VF/skip-PC behavior for OR/AND/XOR/ADD/SUB/shifts/equality-skip; fails on a deliberately wrong OR arm).
-- **jump unit tests**: `cargo test -p chip8-core --test jump` (exit 0 = pass; 5 tests assert exact PC behavior for JP and Bnnn incl. jump-with-offset quirk; fails on the un-quirked B000 arm).
-- **skip-key unit tests**: `cargo test -p chip8-core --test skip_key` (exit 0 = pass; 5 tests assert exact PC skip behavior for 0xE09E/0xE0A1 incl. modulo-16 key index; fails on the guard-fall-through bug where a pressed key hit unimplemented!()).
+FAILING (do not trust): ROM 3-corax+ and 5-quirks — exit 101, panic "not implemented: opcode not yet implemented" (lib.rs:200 and :82 respectively). Evidence script `scripts/evidence.sh` — missing, not runnable.

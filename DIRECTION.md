@@ -1,3 +1,3 @@
-**Focus:** Build the emulator and wire the ROM end-to-end — `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/logo.ppm roms/1-chip8-logo.ch8` must exit 0 with a non-blank 64x32 frame, then run ROMs 1–7.
-**Parked:** TUI (M4), UX passes, CI/devops — do not start until the ROM runs and milestones pass; no emulator code exists yet.
-**Watch:** Bootstrap-only repo: zero increments done, zero checks green, evidence script missing — the whole plan is root-cause open, not polish.
+**Focus:** Fix the two failing test ROMs — 3-corax+ (panics lib.rs:200, F000-family) and 5-quirks (panics lib.rs:82, 0x0000-family) — in chip8-core/src/lib.rs; command: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/3-corax+.ch8` (and `roms/5-quirks.ch8`) exit 0 with non-blank frames.
+**Parked:** Evidence script (M5), goldens, game scripted-input (M3), TUI (M4) — none start until ROMs 3/5 exit 0; no UX/CI polish.
+**Watch:** Repeated pattern — increments green (build/tests) while the ROM end-to-end check still fails; the two panicking ROMs are the root cause, not polish. Also stale unchecked draw/timer/stack items in PLAN.md are already implemented in lib.rs (only unit tests owed).
