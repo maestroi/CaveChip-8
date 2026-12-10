@@ -1,8 +1,8 @@
-//! Pty harness: keystrokes and Esc must reach the TUI over a real pty.
+//! Pty harness: R moves paddle left, S moves it back right, Esc exits <1s.
 use std::process::Command;
 
 #[test]
-fn tui_over_real_pty_moves_paddle_and_esc_exits() {
+fn tui_over_real_pty_moves_paddle_both_directions_and_esc_exits() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()

@@ -51,3 +51,14 @@ fn esc_returns_true_and_does_not_set_keys() {
     assert!(cpu.handle_tui_byte(0x1b));
     assert!(cpu.keys.iter().all(|&k| !k));
 }
+
+#[test]
+fn opposite_direction_releases_other_key() {
+    let mut cpu = Cpu::new();
+    cpu.handle_tui_byte(b'R');
+    assert!(cpu.keys[7] && !cpu.keys[9]);
+    cpu.handle_tui_byte(b'S');
+    assert!(cpu.keys[9] && !cpu.keys[7]);
+    cpu.handle_tui_byte(b'R');
+    assert!(cpu.keys[7] && !cpu.keys[9]);
+}
