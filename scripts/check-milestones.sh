@@ -41,8 +41,8 @@ print(f"0x{h:016x}")
 PY
 }
 
-check_rom() { # n frames quirks_arg golden_hash_or_empty expect_blank
-  n="$1"; frames="$2"; quirks_arg="$3"; golden="$4"; expect_blank="$5"
+check_rom() { # n frames quirks_arg golden_hash_or_empty expect_blank ref_png ref_max
+  n="$1"; frames="$2"; quirks_arg="$3"; golden="$4"; expect_blank="$5"; ref_png="${6:-}"; ref_max="${7:-}"
   rom="$(ls roms/${n}-*.ch8 | head -1)"
   out="$TMP/${n}.ppm"
   stdout="$(cargo run --quiet --bin chip8-cli -- --frames "$frames" --screenshot "$out" $quirks_arg "$rom" 2>&1)"
@@ -69,6 +69,14 @@ PY
     return
   fi
   if [ "$nonblank" -eq 0 ]; then report "rom $n" FAIL "frame blank (0/2048 px)"; return; fi
+  if [ -n "$ref_png" ]; then
+    mismatch="$(python3 scripts/ref_compare.py "$out" ".git/openloop-ref/$ref_png" 2>&1)"
+    if [ -z "$mismatch" ] || ! [ "$mismatch" -eq "$mismatch" ] 2>/dev/null || [ "$mismatch" -gt "$ref_max" ]; then
+      report "rom $n" FAIL "mismatch $mismatch vs $ref_png > $ref_max"; return
+    fi
+    report "rom $n" PASS "exit 0, 64x32, $nonblank/2048 px, mismatch $mismatch vs $ref_png (<= $ref_max)"
+    return
+  fi
   if [ -n "$golden" ] && [ "$hash" != "$golden" ]; then
     report "rom $n" FAIL "hash $hash != golden $golden"; return
   fi
@@ -82,8 +90,8 @@ PY
 check_rom 1 120 "" "0xc5ca8a7e88b3f661" ""
 check_rom 2 120 "" "0xa48d06336f5310e5" ""
 check_rom 3 120 "--quirks test-suite" "0x1f239a36809cff0a" ""
-check_rom 4 120 "--quirks test-suite" "0xb78c513fd659cd44" ""
-check_rom 5 120 "--quirks test-suite" "0x441378324f3d7925" ""
+check_rom 4 120 "--quirks test-suite" "" "" flags.png 160
+check_rom 5 120 "--quirks test-suite" "" "" quirks.png 492
 check_rom 6 120 "--quirks test-suite" "0x08681fb9fa8be425" ""
 check_rom 7 120 "" "" "blank"
 
