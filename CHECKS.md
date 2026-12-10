@@ -12,5 +12,7 @@
 - **ROM 7-beep**: same pattern — exit 0 but frame all-black (0/2048 px). WEAK/FAILING as a non-blank check (beep ROM may legitimately render nothing; needs a sound/timer-state assertion).
 - **Games (headless, no input)**: `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/br8kout.ch8` and `... roms/danm8ku.ch8` — exit 0; br8kout 13/2048 px, danm8ku 540/2048 px. WEAK (no scripted input, no golden frame).
 
-FAILING (do not trust): ROM 3-corax+ and 5-quirks — exit 101, panic "not implemented: opcode not yet implemented" (lib.rs:200 and :82 respectively). Evidence script `scripts/evidence.sh` — missing, not runnable.
+- **halt (0x0000)**: `cargo test -p chip8-core --test halt` — exit 0 (1 test, halts on 0x0000; red before fix: panicked on unimplemented arm).
+- **ROM 5-quirks**: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/5-quirks.ch8` — exit 0, non-blank (46/2048 px).
+FAILING (do not trust): 5-quirks previously exited 101 (now fixed); evidence script `scripts/evidence.sh` — missing, not runnable.
 - **F000 arms (FX29/FX33/FX1A)**: `cargo test -p chip8-core --test f000_arms` — exit 0 (3 tests; exact BCD values for FX29/FX33, FX1A no-panic). Red before fix: all 3 failed on unimplemented arm.

@@ -74,6 +74,7 @@ impl Cpu {
         let _ = n;
         match op & 0xF000 {
             0x0000 => match op & 0x00FF {
+                0x0000 => self.halted = true,
                 0x00E0 => self.screen = [false; 64 * 32],
                 0x00EE => {
                     self.sp = self.sp.saturating_sub(1);
