@@ -28,13 +28,12 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: display/timer tick + delay/sound timer opcodes (FX07, FX15, FX18, FX1E, FX1F) + unit tests.
 - [x] M2: stack + keypad opcodes (CALL, RET, FX0A, FX1A) + unit tests.
 - [x] M2: quirks config (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) with test-suite defaults; quirks test ROM path; unit test.
-- [ ] M2: run ROMs 1–4 headless, verify each renders non-blank and shows pass text/logo; record golden frames + hashes in `roms/` (git-ignored).
-- [ ] M2: run ROMs 5–7 headless, verify each renders non-blank and shows pass text; record golden frames + hashes in `roms/` (git-ignored); add reference comparison script.
+- [ ] Evidence step missing (GOAL.md evidence rule) — create `scripts/evidence.sh` that runs the ROM headless (`cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/ev.ppm roms/1-chip8-logo.ch8` and `roms/7-beep.ch8`), writes frame.ppm + evidence.txt to `$(git rev-parse --git-dir)/openloop-evidence/`, ratchets evidence.min (raise, never lower); wire into verify.sh; `sh scripts/evidence.sh` must exit 0 with real output pasted in NOTES.md.
+- [ ] M2: strengthen weak ROM checks — record golden frames + exact pixel-hash for all 7 ROMs (logos 1/2; pass-style 3/4/5/6 with `--quirks test-suite`; beep 7 sound-state via `sound_max=18`) in `roms/` (git-ignored) and assert the exact hash in a test; `cargo test --test goldens` exit 0. Current checks are non-blank only.
 - [ ] M2: check-milestones — `scripts/check-milestones.sh` runs the headless screenshots, asserts exit 0 + non-blank 64x32 + differ-from-blank per milestone, reports per-milestone PASS/FAIL.
 - [ ] M3: `--input keys.txt` (frame number + key press/release) parsing + scripted key events in `chip8-cli`; `cargo test`.
 - [ ] M3: game run — br8kout title screen non-blank; record golden frame; `cargo test`.
 - [ ] M3: game run — scripted moves + a shot → frame differs, non-blank; record golden frame; `cargo test`.
-- [ ] M5: `scripts/evidence.sh` — runs the ROM/game headless, writes frame.ppm + evidence.txt to git-dir/openloop-evidence/, ratchets evidence.min; wire into verify.sh; real output pasted into NOTES.md.
 - [ ] M4: TUI — `--tui` draws 64x32 screen with unicode half-blocks, ~60Hz timers, 1234/QWER/ASDF/ZXCV keypad, reads keyboard, exits on Esc (std-only, no external crates).
 - [ ] [ux] Tester pass over M2: run each ROM like a user (`cargo run --bin chip8-cli -- --frames N --screenshot …`), confirm logos/pass text render, note anything unreadable/broken in NOTES.md.
 - [ ] [ux] Tester pass over M3: run the game headless with the script like a player, confirm title → gameplay differs, note in NOTES.md.
