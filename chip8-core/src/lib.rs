@@ -287,6 +287,10 @@ impl Chip8 {
                         self.i += self.v[x as usize] as u16;
                         self.pc = addr;
                     }
+                    0x1F => {
+                        self.v[x as usize] = self.next_rand();
+                        self.pc = addr;
+                    }
                     0x55 => {
                         for i in 0..=x {
                             self.memory[(self.i + i as u16) as usize] = self.v[i as usize];
