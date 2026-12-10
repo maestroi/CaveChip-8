@@ -114,7 +114,46 @@ impl Chip8 {
         let opcode =
             (self.memory[self.pc as usize] as u16) << 8 | self.memory[self.pc as usize + 1] as u16;
         let addr = self.pc + 2;
+        let x = (opcode >> 8) as u8 & 0x0F;
+        let y = (opcode >> 4) as u8 & 0x0F;
+        let imm = (opcode & 0x0FFF) as u8;
         match opcode {
+            o if o & 0xF000 == 0x3000 => {
+                if self.v[x as usize] == imm {
+                    self.pc = addr + 2;
+                } else {
+                    self.pc = addr;
+                }
+            }
+            o if o & 0xF000 == 0x4000 => {
+                if self.v[x as usize] != imm {
+                    self.pc = addr + 2;
+                } else {
+                    self.pc = addr;
+                }
+            }
+            o if o & 0xF000 == 0x5000 => {
+                if self.v[x as usize] == self.v[y as usize] {
+                    self.pc = addr + 2;
+                } else {
+                    self.pc = addr;
+                }
+            }
+            o if o & 0xF000 == 0x6000 => {
+                self.v[x as usize] = imm;
+                self.pc = addr;
+            }
+            o if o & 0xF000 == 0x7000 => {
+                self.v[x as usize] = self.v[x as usize].wrapping_add(imm);
+                self.pc = addr;
+            }
+            o if o & 0xF000 == 0x9000 => {
+                if self.v[x as usize] != self.v[y as usize] {
+                    self.pc = addr + 2;
+                } else {
+                    self.pc = addr;
+                }
+            }
             0x00E0 => {
                 self.screen.fill(0);
                 self.pc = addr;
@@ -127,6 +166,16 @@ impl Chip8 {
                 self.pc = addr;
             }
         }
+    }
+
+    /// Register x value.
+    pub fn v(&self, x: usize) -> u8 {
+        self.v[x]
+    }
+
+    /// Program counter.
+    pub fn pc(&self) -> u16 {
+        self.pc
     }
 
     /// 64x32 screen buffer, 0/1 pixels.
