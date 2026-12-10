@@ -1,3 +1,3 @@
-**Focus:** Evidence + goldens: create `scripts/evidence.sh` (runs roms/1-chip8-logo.ch8 + 7-beep.ch8 headless, writes frame.ppm + evidence.txt to git-dir/openloop-evidence/, ratchets evidence.min) and record golden frames + exact-hash tests for all 7 ROMs — `sh scripts/evidence.sh` and `cargo test --test goldens` must exit 0.
-**Parked:** M3 game scripted-input, M4 TUI, ux/devops — none start until evidence + goldens land; no UX polish.
-**Watch:** Repeated pattern: green unit tests + non-blank frames while the real evidence/reference check is missing — the missing evidence script and un-hashed ROMs are the root cause, not polish.
+**Focus:** M3 scripted gameplay — run br8kout with a keys.txt (frame + key down/up) and record the post-input golden frame; the check is `cargo test -p chip8-core --test br8kout_gameplay` (differs from title, non-blank, exact hash) after `cargo run --bin chip8-cli -- --frames 200 --screenshot /tmp/game.ppm --input keys.txt roms/br8kout.ch8`.
+**Parked:** M4 TUI and ux/devops passes until the M3 scripted-gameplay golden lands — a polished TUI over an unproven gameplay path is premature.
+**Watch:** Green unit tests + non-blank frames while the real golden check is missing — the M3 gameplay golden (and danm8ku) is the remaining gap; do not start TUI polish before it.
