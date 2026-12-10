@@ -1,0 +1,41 @@
+# PLAN.md — CHIP-8 emulator
+
+Ordered increments. Walking skeleton first (thinnest path through every module,
+end to end), then an MVP a person can use, then deepen correctness/completeness
+milestone by milestone, then polish/conformance. Each `- [ ]` is one focused
+change (one file or one failing test) verifiable in ~10 minutes.
+
+Goal: `chip8-core` lib + `chip8-cli` bin that plays Br8kout and Danm8ku in a
+terminal, with headless screenshot/input checks. Quirks configurable; defaults
+chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
+
+## Group 0 — Walking skeleton (M1: workspace builds, --help prints)
+- [ ] `[devops]` Workspace skeleton: root `Cargo.toml`, `chip8-core` (lib) and `chip8-cli` (bin) crates; `cargo build` succeeds; `chip8-cli --help` prints usage. (M1)
+- [ ] `chip8-core` skeleton: `Chip8::new(rom, cfg)` loads ROM, `step()` executes a minimal opcode set (e.g. 0x00E0 clear, 0x00EE return), `screen()` returns 64x32 buffer, key press/release latches; unit test: load ROM, step, screen clears.
+- [ ] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
+- [ ] `[devops]` CI/build-from-fresh-clone + versioning: GitHub Actions workflow (fmt/clippy/test/build), `cargo package`-style build check from a fresh clone in a temp dir, crate version 0.1.0 in both crates.
+- [ ] `[check]` Build a check for every ACCEPTANCE.md milestone: `scripts/check_milestones.sh` runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
+
+## Group 1 — MVP: real core, headless screenshots (M2, M3)
+- [ ] `chip8-core`: full opcode set — arithmetic/logic/shift/jump/subroutines/display/timer/key/sound semantics; `tick_timers` at 60 Hz; quirks defaults (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) per GOAL; unit tests for the core opcodes.
+- [ ] Headless screenshot pipeline: `chip8-cli --frames N --screenshot out.ppm roms/2-ibm-logo.ch8` exits 0, writes a non-blank PPM showing the IBM logo (compare by eye).
+- [ ] corax+ and flags: headless run exits 0, frame non-blank, shows the documented pass screen (corax+: OK-style pass text; flags: pass display). Fix any core bug the ROMs expose.
+- [ ] `[ux]` UX pass (tester runs like a user): run IBM logo/corax+/flags headless, eyeball the frames, report in NOTES.md (what looks right/wrong).
+
+## Group 2 — Games play in the terminal (M4, M5, M6)
+- [ ] `chip8-cli` TUI: terminal raw mode, 64x32 screen rendered as unicode half-blocks, key input (A/D and Danm8ku keys), Esc exits cleanly and restores the terminal, ~60 Hz tick, no GUI window.
+- [ ] Br8kout title/attract screen: `chip8-cli --tui roms/br8kout.ch8` draws the breakout layout (paddle near bottom, ball, brick rows, score).
+- [ ] Br8kout scripted input: `--frames N --screenshot after.ppm --input keys.txt roms/br8kout.ch8` (keys.txt: "frame key press|release"); frame after A/D press differs from before and the paddle row pixels moved (compare paddle row).
+- [ ] Danm8ku: `--tui` shows its title; a key press starts the game; player ship moves and fires; headless screenshot after scripted input differs from before.
+- [ ] `[ux]` UX pass: tester plays Br8kout and Danm8ku in the TUI like a user, reports in NOTES.md (does it play? what breaks?).
+
+## Group 3 — Evidence ratchet and conformance (M7)
+- [ ] `scripts/evidence.sh`: runs headless commands, saves frame.ppm + evidence.txt into `$(git rev-parse --git-dir)/openloop-evidence/`, ratchets `evidence.min` (raise, never lower); paste real output in NOTES.md.
+- [ ] `evidence.min` + evidence ratchet per GOAL: Br8kout/Danm8ku frames non-blank and differ after scripted input; IBM logo/corax+/flags pass text confirmed; ratchet values set.
+- [ ] Final conformance pass: `verify.sh` green (check/test/clippy), `cargo fmt --check`, fresh-clone build, `.gitignore` keeps build output out, no unsafe, no external emulation crates; quirks defaults documented in NOTES.md; `evidence.sh` green.
+
+## Notes
+- Quirks ROM (5-quirks.ch8) is a non-goal; do not chase it.
+- Pass screens are Timendus docs, not in repo — compare by screenshot/eye, never invent text.
+- No reference images exist; evidence compares by eye + scripted-input diffs, not by invented pixels.
+- Sound is just the beep flag; no audio output.
