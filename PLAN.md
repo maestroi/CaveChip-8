@@ -16,7 +16,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M1: core types + opcode dispatch skeleton — full CHIP-8 opcode table wired to `unimplemented!()` arms; `cargo test` passes (trivial unit test on construction).
 - [x] M1: `chip8-cli` `--frames N --screenshot out.ppm` — headless run writes PPM, exits 0 (blank frame is fine at this stage).
 - [x] M2: arithmetic/logic opcodes (ADD, SUB, AND, OR, XOR, shifts, equality) + unit tests (one failing test per opcode, then fixed).
-- [ ] M2: jump opcodes (JP, JMP-with-offset) + unit tests.
+- [x] M2: jump opcodes (JP, JMP-with-offset) + unit tests.
 - [ ] M2: load/store opcodes (load immediate, load register, store register) + unit tests.
 - [ ] M2: skip-key opcodes (skip on key, skip on non-key) + unit tests.
 - [ ] M2: 8xy draw opcode (with wrap/clip quirk) + unit tests.

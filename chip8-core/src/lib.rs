@@ -151,7 +151,11 @@ impl Cpu {
                 self.i = nnn;
             }
             0xB000 => {
-                self.pc = self.v[0] as u16 + nnn;
+                if self.quirks.jump_with_offset {
+                    self.pc = self.pc.wrapping_add(nnn);
+                } else {
+                    self.pc = self.v[0] as u16 + nnn;
+                }
             }
             0xC000 => {
                 self.v[x] = nn & rand8();
