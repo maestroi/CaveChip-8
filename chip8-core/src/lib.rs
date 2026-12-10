@@ -314,6 +314,27 @@ impl Cpu {
         self.tick_timers();
     }
 
+    /// Render the 64x32 screen as 64x16 unicode half-block cells (std-only).
+    /// Top pixel -> ▀/█, bottom -> ▄/█; both off -> blank cell.
+    pub fn render_half_blocks(&self) -> String {
+        let mut out = String::new();
+        for row in 0..16 {
+            for col in 0..64 {
+                let top = self.screen[(row * 2) * 64 + col];
+                let bottom = self.screen[(row * 2 + 1) * 64 + col];
+                let c = match (top, bottom) {
+                    (true, true) => '\u{2588}',
+                    (true, false) => '\u{2580}',
+                    (false, true) => '\u{2584}',
+                    (false, false) => ' ',
+                };
+                out.push(c);
+            }
+            out.push('\n');
+        }
+        out
+    }
+
     pub fn non_blank(&self) -> bool {
         self.screen.iter().any(|&p| p)
     }

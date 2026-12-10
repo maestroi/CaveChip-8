@@ -15,7 +15,7 @@ fn parse_key(s: &str) -> Option<u8> {
 }
 
 fn usage() -> ! {
-    eprintln!("usage: chip8-cli --frames N --screenshot out.ppm [--quirks test-suite] [--input keys.txt] <rom>");
+    eprintln!("usage: chip8-cli [--tui] [--frames N] [--screenshot out.ppm] [--quirks test-suite] [--input keys.txt] <rom>");
     std::process::exit(2);
 }
 
@@ -26,6 +26,7 @@ fn main() -> ExitCode {
     let mut rom: Option<String> = None;
     let mut quirks: Option<String> = None;
     let mut input: Option<String> = None;
+    let mut tui = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -45,6 +46,9 @@ fn main() -> ExitCode {
                 i += 1;
                 input = args.get(i).cloned();
             }
+            "--tui" => {
+                tui = true;
+            }
             s if !s.starts_with("--") => {
                 rom = Some(s.to_string());
             }
@@ -52,10 +56,15 @@ fn main() -> ExitCode {
         }
         i += 1;
     }
-    let (frames, screenshot, rom) = match (frames, screenshot, rom) {
-        (Some(f), Some(s), Some(r)) => (f, s, r),
-        _ => usage(),
+    let (frames, screenshot, rom) = if tui {
+        (frames, screenshot, rom)
+    } else {
+        match (frames, screenshot, rom) {
+            (Some(f), Some(s), Some(r)) => (Some(f), Some(s), Some(r)),
+            _ => usage(),
+        }
     };
+    let rom = rom.unwrap_or_else(|| usage());
 
     let rom_bytes = fs::read(&rom).unwrap_or_else(|e| {
         eprintln!("rom: {e}");
@@ -112,8 +121,37 @@ fn main() -> ExitCode {
         events.sort_by_key(|&(f, _, _)| f);
     }
 
+    if tui {
+        use std::io::Write;
+        use std::time::{Duration, Instant};
+        let frame_budget = Duration::from_millis(16); // ~60Hz
+        let mut frame = 0usize;
+        let limit = frames.unwrap_or(usize::MAX);
+        loop {
+            if frame >= limit || cpu.halted {
+                break;
+            }
+            for &(f, k, down) in &events {
+                if f == frame {
+                    cpu.keys[k as usize] = down;
+                }
+            }
+            let t0 = Instant::now();
+            cpu.run_frame(500);
+            print!("\x1b[2J\x1b[H{}", cpu.render_half_blocks());
+            std::io::stdout().flush().unwrap();
+            frame += 1;
+            let elapsed = t0.elapsed();
+            if elapsed < frame_budget {
+                std::thread::sleep(frame_budget - elapsed);
+            }
+        }
+        println!("blank={}", !cpu.non_blank());
+        return ExitCode::SUCCESS;
+    }
+
     let mut max_sound = 0u8;
-    for frame in 0..frames {
+    for frame in 0..frames.unwrap() {
         for &(f, k, down) in &events {
             if f == frame {
                 cpu.keys[k as usize] = down;
@@ -134,6 +172,7 @@ fn main() -> ExitCode {
             ppm.extend_from_slice(&[r, g, b]);
         }
     }
+    let screenshot = screenshot.unwrap();
     fs::write(&screenshot, ppm).unwrap_or_else(|e| {
         eprintln!("write: {e}");
         std::process::exit(2)
