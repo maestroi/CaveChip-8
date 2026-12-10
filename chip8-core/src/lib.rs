@@ -117,6 +117,7 @@ impl Chip8 {
         let x = (opcode >> 8) as u8 & 0x0F;
         let y = (opcode >> 4) as u8 & 0x0F;
         let imm = (opcode & 0x0FFF) as u8;
+        let imm12 = opcode & 0x0FFF;
         match opcode {
             o if o & 0xF000 == 0x3000 => {
                 if self.v[x as usize] == imm {
@@ -156,6 +157,29 @@ impl Chip8 {
             }
             0x00E0 => {
                 self.screen.fill(0);
+                self.pc = addr;
+            }
+            o if o & 0xF000 == 0xA000 => {
+                self.i = imm12;
+                self.pc = addr;
+            }
+            o if o & 0xF000 == 0xB000 => {
+                self.pc = self.i + self.v[x as usize] as u16;
+            }
+            o if o & 0xF000 == 0xD000 => {
+                let n = opcode & 0x000F;
+                let vx = self.v[x as usize] as u16;
+                let vy = self.v[y as usize] as u16;
+                for row in 0..n {
+                    let byte = self.memory[(self.i + row) as usize];
+                    for bit in 0..8u8 {
+                        if byte & (0x80 >> bit) != 0 {
+                            let px = (vx + bit as u16) % 64;
+                            let py = (vy + row) % 32;
+                            self.screen[py as usize * 64 + px as usize] ^= 1;
+                        }
+                    }
+                }
                 self.pc = addr;
             }
             0x00EE if self.sp > 0 => {
