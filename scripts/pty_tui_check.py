@@ -38,6 +38,28 @@ while b"\x1b[H" not in out and time.time() < deadline:
 if b"\x1b[H" not in out:
     print("FAIL: no render within 5s"); os.close(master); os.kill(pid, signal.SIGKILL); sys.exit(1)
 
+# send every 16-key layout key + lowercase over the pty (no Enter)
+seq = ["1","2","3","4","q","w","e","r","a","s","d","f","z","x","c","v"]
+seq += [k.upper() for k in seq]
+for k in seq:
+    wpid, _ = os.waitpid(pid, os.WNOHANG)
+    if wpid == pid:
+        print(f"FAIL: TUI exited/crashed after key {k!r}")
+        os.close(master); sys.exit(1)
+    os.write(master, k.encode())
+    time.sleep(0.03)
+    out_before = len(out)
+    for _ in range(6):
+        read_all()
+        if len(out) > out_before:
+            break
+        time.sleep(0.02)
+    wpid, _ = os.waitpid(pid, os.WNOHANG)
+    if wpid == pid:
+        print(f"FAIL: TUI exited/crashed after key {k!r}")
+        os.close(master); sys.exit(1)
+print(f"keys: {len(seq)} sent, TUI alive")
+
 # send 'R' (no Enter)
 os.write(master, b"R")
 sent_r = True
