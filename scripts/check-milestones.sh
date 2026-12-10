@@ -1,0 +1,98 @@
+#!/bin/sh
+# check-milestones — per-milestone headless checks for cavechip-8.
+# M1: workspace builds. M2: Timendus ROMs 1-7 (exit 0, 64x32 PPM, differ-from-blank
+# for 1-6, sound-state for 7; exact FNV-1a hash vs recorded golden where present).
+# M3/M4: not implemented yet (skip). Exit 0 iff all implemented milestones pass.
+set -u
+
+cd "$(dirname "$0")/.."
+
+TMP="$(mktemp -d /tmp/checkms.XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+
+fail=0
+
+report() { # name status detail
+  if [ "$2" = PASS ]; then echo "PASS $1 — $3"
+  elif [ "$2" = SKIP ]; then echo "SKIP $1 — $3"
+  else echo "FAIL $1 — $3"; fail=1; fi
+}
+
+# --- M1: build ---
+if cargo build --quiet 2>/dev/null; then
+  report M1 PASS "cargo build exit 0"
+else
+  report M1 FAIL "cargo build failed"
+fi
+
+# --- M2: test ROMs ---
+fnv_hash() { # ppm -> fnv1a over 2048 px bools (matches goldens.rs)
+  python3 - "$1" <<'PY'
+import sys
+data = open(sys.argv[1], 'rb').read()
+hdr_end = data.index(b'\n255\n') + 5
+pix = data[hdr_end:]
+assert len(pix) == 64*32*3, f"expected 64x32 payload, got {len(pix)}"
+h = 0xcbf29ce484222325
+for i in range(2048):
+    h ^= 1 if pix[i*3] > 0 else 0
+    h = (h * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
+print(f"{h:#018x}")
+PY
+}
+
+check_rom() { # n frames quirks_arg golden_hash_or_empty expect_blank
+  n="$1"; frames="$2"; quirks_arg="$3"; golden="$4"; expect_blank="$5"
+  rom="$(ls roms/${n}-*.ch8 | head -1)"
+  out="$TMP/${n}.ppm"
+  stdout="$(cargo run --quiet --bin chip8-cli -- --frames "$frames" --screenshot "$out" $quirks_arg "$rom" 2>&1)"
+  rc=$?
+  if [ $rc -ne 0 ]; then report "rom $n" FAIL "CLI exit $rc"; return; fi
+  if [ ! -f "$out" ]; then report "rom $n" FAIL "no screenshot written"; return; fi
+  if ! head -2 "$out" | grep -q 'P6' || ! head -2 "$out" | tail -1 | grep -q '64 32'; then
+    report "rom $n" FAIL "not a 64x32 P6 PPM"; return
+  fi
+  hash="$(fnv_hash "$out")"
+  nonblank="$(python3 - "$out" <<'PY'
+import sys
+data = open(sys.argv[1],'rb').read()
+hdr_end = data.index(b'\n255\n')+5
+print(sum(1 for i in range(0,len(data[hdr_end:]),3) if data[hdr_end+i] > 0))
+PY
+)"
+  sound="$(echo "$stdout" | sed -n 's/.*sound_max=\([0-9]*\).*/\1/p')"
+  if [ -n "$expect_blank" ]; then
+    # beep: blank by design, sound must be observed
+    if [ "$nonblank" != "0" ]; then report "rom $n" FAIL "expected blank frame, got $nonblank px"; return; fi
+    if [ "$sound" != "18" ]; then report "rom $n" FAIL "expected sound_max=18, got $sound"; return; fi
+    report "rom $n" PASS "exit 0, blank frame, sound_max=$sound"
+    return
+  fi
+  if [ "$nonblank" -eq 0 ]; then report "rom $n" FAIL "frame blank (0/2048 px)"; return; fi
+  if [ -n "$golden" ] && [ "$hash" != "$golden" ]; then
+    report "rom $n" FAIL "hash $hash != golden $golden"; return
+  fi
+  if [ -n "$golden" ]; then
+    report "rom $n" PASS "exit 0, 64x32, $nonblank/2048 px, hash $hash"
+  else
+    report "rom $n" PASS "exit 0, 64x32, $nonblank/2048 px, sound_max=$sound"
+  fi
+}
+
+check_rom 1 120 "" "0xc5ca8a7e88b3f661" ""
+check_rom 2 120 "" "0xa48d06336f5310e5" ""
+check_rom 3 120 "--quirks test-suite" "0x1f239a36809cff0a" ""
+check_rom 4 120 "--quirks test-suite" "0xb78c513fd659cd44" ""
+check_rom 5 120 "--quirks test-suite" "0x441378324f3d7925" ""
+check_rom 6 120 "--quirks test-suite" "0x08681fb9fa8be425" ""
+check_rom 7 120 "" "" "blank"
+
+# --- M3/M4: not implemented ---
+report M3 SKIP "no --input yet"
+report M4 SKIP "no --tui yet"
+
+if [ "$fail" -ne 0 ]; then
+  echo "check-milestones: FAIL" >&2
+  exit 1
+fi
+echo "check-milestones: OK"
