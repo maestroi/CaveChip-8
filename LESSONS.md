@@ -1,39 +1,43 @@
 # LESSONS.md — cavechip-8 playbook (per-increment history lives in NOTES.md)
 
 ## Where things live
-- Workspace `Cargo.toml` (chip8-core lib + chip8-cli bin). `verify.sh`: fmt --check, clippy -D warnings, build, test → "verify: OK". Protected: never edit (editing aborts the session).
-- `chip8-core/src/lib.rs`: `Quirks` {shift_reset_vf, shift_v_x_only, vf_reset_on_logic, load_store_increment, jump_with_offset, wrap_clip}; `default()` all-off + wrap_clip=true; `test_suite()` all-off + wrap. `Cpu` {memory[4096], v[16], i, pc, stack[16], sp, delay, sound, screen[64*32], keys[16], quirks, halted}; `load_rom` (load at 0x200); `step()` (match op & 0xF000); `draw()`; `tick_timers()`; `run_frame()`; `non_blank()`.
-- `chip8-cli/src/main.rs`: `--frames N --screenshot out.ppm [--quirks test-suite] <rom>`; P6 64x32 PPM; exits 0 even on blank frame; prints `sound_max=N blank=true|false`; `--quirks test-suite` sets memory[0x1FF]=1 + test_suite quirks (meaningful only for 5-quirks).
-- Tests (71 pass): core — logo 1 (FNV-1a 0xc5ca8a7e88b3f661), arith 16, jump 5, load_store 7, skip_key 5, f000_arms 3, unimplemented_arms 2, halt 1, beep 1, draw 4, quirks 5, stack_keypad 5, timer_ops 6, goldens 7 (logos 1/2 exact hashes 0xc5ca.../0xa48d...; 3/4/5/6 test-suite exact 0x1f23.../0xb78c.../0x4413.../0x0868...; beep 7 sound_max=18 + blank); cli — beep/blank_frame/quirks (1 each).
-- `scripts/evidence.sh`: logo + beep headless; writes frame.ppm/beep.ppm/evidence.txt/logs to $(git rev-parse --git-dir)/openloop-evidence/; ratchets evidence.min (raise only); sanity-checks beep (sound>0, blank=true). `scripts/check-milestones.sh`: M1 build PASS; roms 1-6 (exit 0, 64x32, non-blank, FNV-1a == golden, 3-6 via --quirks test-suite) PASS; rom 7 blank+sound_max=18 PASS; M3/M4 SKIP. Neither is wired into verify.sh.
+- Workspace `Cargo.toml` (chip8-core lib + chip8-cli bin). `verify.sh`: fmt --check, clippy -D warnings, build, test → "verify: OK". PROTECTED — never edit it (editing aborts the session).
+- `chip8-core/src/lib.rs`: `Quirks` {shift_reset_vf, shift_v_x_only, vf_reset_on_logic, load_store_increment, jump_with_offset, wrap_clip}; `default()` all-off + wrap_clip=true (clip); `test_suite()` all-off + wrap_clip=false (wrap). `Cpu` {memory[4096], v[16], i, pc, stack[16], sp, delay, sound, screen[64*32], keys[16], quirks, halted}; `load_rom` (load at 0x200); `step()` (match op & 0xF000); `draw()` (clip default / wrap when wrap_clip off); `tick_timers()`; `run_frame(500)`; `non_blank()`.
+- `chip8-cli/src/main.rs`: `--frames N --screenshot out.ppm [--quirks test-suite] [--input keys.txt] <rom>`; P6 64x32 PPM; exits 0 even on blank frame; prints `sound_max=N blank=true|false`; `--quirks test-suite` sets memory[0x1FF]=1 + test_suite quirks (CHIP-8 selection; meaningful for 3/4/5/6 goldens). `--input` lines: `<frame> <key> <down|up>` (comments/blank ignored; key = [redacted] 0-f or 1234QWERASDFZXCV; bad frame/key/action → exit 2).
+- Tests (75 pass): core — logo 1, goldens 7, arith 16, jump 5, load_store 7, skip_key 5, f000_arms 3, unimplemented_arms 2, halt 1, beep 1, draw 4, quirks 5, stack_keypad 5, timer_ops 6, br8kout_title 1, br8kout_gameplay 1; cli — beep/blank_frame/quirks 1 each, input 2.
+- `roms/*.ch8` tracked (GOAL.md git-ignore rule stale); `roms/*.ppm` (goldens) git-ignored — never commit PPMs.
+- `scripts/evidence.sh`: logo+beep headless; writes frame.ppm/beep.ppm/evidence.txt/logs to `$(git rev-parse --git-dir)/openloop-evidence/`; ratchets evidence.min (raise only); sanity-checks beep (sound>0, blank=true). NOT wired into verify.sh (protected — wiring remains unmet).
+- `scripts/check-milestones.sh`: M1 build; roms 1-6 (exit 0, 64x32, non-blank, FNV-1a == recorded golden; 3-6 via --quirks test-suite); rom 7 blank + sound_max=18; M3 scripted-gameplay hash 0x0df7f0bc36d43136; M4 SKIP. NOT wired into verify.sh.
 
 ## Commands that work
-- `sh verify.sh` → "verify: OK" (fmt/clippy/build/test) — run before claiming green. `cargo test` → 71 pass.
-- Golden check: `cargo test -p chip8-core --test goldens` (7/7) — never substitute non-blank/exit-0.
-- ROMs: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/<n>.ch8` — 1/2/3/4/6 exit 0 non-blank; 5-quirks only meaningful with `--quirks test-suite` (954px; default ~142px); 7-beep is blank-by-design → assert stdout `sound_max=18 blank=true`; games br8kout/danm8ku: exit 0, non-blank only (13/2048 and 540/2048 px), no scripted input yet.
-- Evidence: `sh scripts/evidence.sh` → exit 0; "evidence: min held at 520", "logo: sound_max=0 blank=false nonblank=520", "beep: sound_max=18 blank=true". Not wired into verify.sh (protected, see Conventions).
-- check-milestones: `sh scripts/check-milestones.sh` → "PASS rom 1..7" + "check-milestones: OK".
-- Red-check pattern: break the arm in a /tmp copy (never the repo), see the test fail for the real reason, restore; repo stays clean.
+- `sh verify.sh` → "verify: OK". `cargo test` → 75 pass.
+- Goldens: `cargo test -p chip8-core --test goldens` (7/7) — never substitute non-blank/exit-0 for this.
+- ROMs: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/<n>.ch8` — 1/2/3/4/6 exit 0 non-blank; 3/4/5/6 need `--quirks test-suite` (5-quirks otherwise mis-scores); 7-beep is blank-by-design → assert stdout `sound_max=18 blank=true`, not non-blank; br8kout exits 0 non-blank (title 13/2048px; gameplay 13/2048px + hash).
+- Scripted gameplay: `cargo run --bin chip8-cli -- --frames 200 --screenshot /tmp/game.ppm --input keys.txt roms/br8kout.ch8` → exit 0, "sound_max=0 blank=false", hash 0x0df7f0bc36d43136 vs roms/br8kout-gameplay.ppm.
+- Evidence: `sh scripts/evidence.sh` → exit 0; "evidence: min held at 520", "logo: sound_max=0 blank=false nonblank=520", "beep: sound_max=18 blank=true". Not wired into verify.sh.
+- Milestones: `sh scripts/check-milestones.sh` → "PASS rom 1..7" + "PASS M3" + "check-milestones: OK".
+- Red-check pattern: break the arm in a /tmp copy (never the repo), watch the test fail for the real reason, restore; repo stays clean.
 
 ## Conventions
 - std-only, no unsafe, no external crates; one focused change per increment.
-- 0xANNN = LD I, nnn (NOT JP Vx+nnn — logo ROM needs Annn as index load).
+- 0xANNN = LD I, nnn (NOT JP Vx+nnn — the logo ROM needs Annn as index load).
 - Unhandled dispatch arms panic `unimplemented!()`, never silently no-op; a red test must fail for the real reason.
-- Quirks default off except wrap_clip=true; per-ROM config (`--quirks test-suite`), never hardcoded; arith/shift tests encode CHIP-8 defaults (shift arms: vX = vY shifted; vF = out bit of vY).
+- Quirks default off except wrap_clip=true; per-ROM config (`--quirks test-suite`), never hardcoded; shift arms default to CHIP-8 (vX = vY shifted; vF = out bit of vY).
 - 0x0000 = end-of-test/halt (`self.halted = true`), NOT SYS nnn — quirks ROM JP-s to zeroed memory below the 0x200 load region (memory[0x100]=0) and relies on halt.
-- FX1A headless = no-op (cannot block on key release); never treat FX1A panic as expected.
-- Unhandled-arm panic is the only failure mode for unimplemented opcodes — check the panic message ("opcode not yet implemented").
-- roms/*.ch8 are tracked (git-ignore rule in GOAL.md is stale); roms/*.ppm (goldens) are git-ignored — never commit PPMs.
+- FX1A headless = no-op (cannot block on key release); FX0A headless picks first pressed key or 0; FX29/FX33 pin exact BCD layout (memory[i..i+3]); FX55/FX65 quirk-increment I; FX07/15/18/1E/1F + tick_timers floor-at-zero.
+- FX1E/FX1F wrapping add; tick_timers decrements sound/delay each frame.
+- roms/LICENSES.md: test suite GPL-3.0 (Timendus), games CC0 (chip8Archive) — record new ROMs there.
 
 ## Mistakes / dead ends (do not repeat)
-- Plan wording can be stale (M1 scaffold already existed) — read the code first; never rip out working arms.
-- Silent no-op arms hide bugs — fixed with unimplemented!() + panic-catch tests (unimplemented_arms.rs).
-- 0x00A1 skip-on-non-key: [redacted] check must live inside the arm body; a match-guard fall-through panicked (fixed).
-- Bnnn (0xB000): jump_with_offset quirk → pc = post-fetch pc + nnn (not V0+nnn); test red pre-fix.
-- 0x0000 semantics = end-of-test/halt, not SYS nnn (see Conventions).
-- FX1A headless no-op; FX29/FX33 pin exact BCD layout (memory[i..i+3]); FX0A headless picks first pressed key or 0; FX55/FX65 quirk-increments I.
-- Non-blank/pixel-count proves nothing — compare against the golden hash (goldens.rs). 7-beep blank frame is expected (assert sound_max).
+- Plan wording can be stale — read the code first; never rip out working arms.
+- Silent no-op arms hide bugs — unimplemented!() + panic-catch tests (unimplemented_arms.rs).
+- 0x00A1 skip-on-non-key: [redacted] key check must live inside the arm body (a match-guard fall-through panicked).
+- Bnnn (0xB000): jump_with_offset quirk → pc = post-fetch pc + nnn (not V0+nnn).
+- 0x0000 semantics = halt, not SYS nnn.
+- Non-blank/pixel-count proves nothing — compare against golden hash (goldens.rs); 7-beep blank frame is expected (assert sound_max).
+- evidence.sh is NOT wired into verify.sh — do not "fix" it by editing verify.sh (protected); leave the M5 wiring gap recorded.
+- roms/LICENSES.md says br8kout paddle = "A and D" — stale; the ROM checks keys 7(R)/9(S) (0xE0A1 key checks) — use keys.txt with hex 7/9.
 
 ## Current focus (CHECKS.md / PLAN.md)
-- M2 done: 7 ROMs pass (goldens + check-milestones). Evidence M5a done; M5b (evidence.sh runs from verify.sh) BLOCKED — verify.sh is protected, do not edit it (editing aborts the session); wiring remains unmet.
-- M3 game scripted-input (--input keys.txt), M4 TUI, M3/M4 goldens + ux/devops parked; evidence.sh/check-milestones.sh not wired into verify.sh.
+- M2 done (goldens + check-milestones). M3 done (scripted input + title/gameplay goldens). M5a done; M5b wiring BLOCKED (verify.sh protected).
+- Remaining: M4 TUI (--tui half-blocks, keypad, Esc exit), danm8ku has no golden (non-blank only), ux/devops passes (CI, CHANGELOG) parked.
