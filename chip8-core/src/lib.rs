@@ -10,16 +10,43 @@ pub struct Config {
 /// One of 16 CHIP-8 keys (nibble 0..=15).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Key {
-    N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, NA, NB, NC, ND, NE, NF,
+    N0,
+    N1,
+    N2,
+    N3,
+    N4,
+    N5,
+    N6,
+    N7,
+    N8,
+    N9,
+    NA,
+    NB,
+    NC,
+    ND,
+    NE,
+    NF,
 }
 
 impl Key {
     pub fn nibble(self) -> u8 {
         match self {
-            Key::N0 => 0, Key::N1 => 1, Key::N2 => 2, Key::N3 => 3,
-            Key::N4 => 4, Key::N5 => 5, Key::N6 => 6, Key::N7 => 7,
-            Key::N8 => 8, Key::N9 => 9, Key::NA => 10, Key::NB => 11,
-            Key::NC => 12, Key::ND => 13, Key::NE => 14, Key::NF => 15,
+            Key::N0 => 0,
+            Key::N1 => 1,
+            Key::N2 => 2,
+            Key::N3 => 3,
+            Key::N4 => 4,
+            Key::N5 => 5,
+            Key::N6 => 6,
+            Key::N7 => 7,
+            Key::N8 => 8,
+            Key::N9 => 9,
+            Key::NA => 10,
+            Key::NB => 11,
+            Key::NC => 12,
+            Key::ND => 13,
+            Key::NE => 14,
+            Key::NF => 15,
         }
     }
 }
@@ -84,18 +111,18 @@ impl Chip8 {
 
     /// Execute one instruction.
     pub fn step(&mut self) {
-        let opcode = (self.memory[self.pc as usize] as u16) << 8 | self.memory[self.pc as usize + 1] as u16;
+        let opcode =
+            (self.memory[self.pc as usize] as u16) << 8 | self.memory[self.pc as usize + 1] as u16;
         let addr = self.pc + 2;
         match opcode {
             0x00E0 => {
                 self.screen.fill(0);
                 self.pc = addr;
             }
-            0x00EE
-                if self.sp > 0 => {
-                    self.sp -= 1;
-                    self.pc = self.stack[self.sp as usize];
-                }
+            0x00EE if self.sp > 0 => {
+                self.sp -= 1;
+                self.pc = self.stack[self.sp as usize];
+            }
             _ => {
                 self.pc = addr;
             }
@@ -121,7 +148,6 @@ impl Chip8 {
     pub fn key_pressed(&self, key: Key) -> bool {
         self.keys[key.nibble() as usize]
     }
-
 }
 
 impl Default for Chip8 {
