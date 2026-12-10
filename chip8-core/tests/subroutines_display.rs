@@ -13,7 +13,7 @@ fn build_rom(ops: &[u16]) -> Vec<u8> {
 fn call_pushes_return_and_return_jumps_back() {
     // 0x1204: call 0x204; 0x6001: V0=1 (subroutine at 0x204); 0x00EE: RET
     // 0x200: CALL 0x204 -> 0x204 executes, returns to 0x202
-    let rom = build_rom(&[0x1208, 0x00EE, 0x0000, 0x0000, 0x6001, 0x00EE]);
+    let rom = build_rom(&[0x2208, 0x00EE, 0x0000, 0x0000, 0x6001, 0x00EE]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
     chip.step(); // call 0x204
     assert_eq!(chip.pc(), 0x208);

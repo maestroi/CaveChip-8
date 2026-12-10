@@ -262,6 +262,9 @@ impl Chip8 {
                 self.pc = addr;
             }
             o if o & 0xF000 == 0x1000 => {
+                self.pc = imm12;
+            }
+            o if o & 0xF000 == 0x2000 => {
                 if self.sp < 16 {
                     self.stack[self.sp as usize] = addr;
                     self.sp += 1;
