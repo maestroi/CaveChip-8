@@ -2,3 +2,6 @@
 - https://github.com/Timendus/chip8-test-suite — primary source for the 1-7 test ROMs (GPL-3.0) incl. the quirks-test quirk definitions.
 - https://github.com/JohnEarnest/chip8Archive — primary source for the game ROMs (CC0): br8kout.ch8, danm8ku.ch8; `programs.json`/`authors.json` metadata + licensing.
 - https://en.wikipedia.org/wiki/CHIP-8 — overview of the CHIP-8 instruction set and 64x32 display (primary-adjacent).
+- https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/flags.png — reference image for the 4-flags result screen (all-pass, no ✗); GOAL.md requires comparing against this, not self-recorded frames.
+- https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/quirks.png — reference image for the 5-quirks result screen (all-pass, no ✗); GOAL.md requires comparing against this.
+- https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/corax+.png — reference image for the 3-corax+ screen.
