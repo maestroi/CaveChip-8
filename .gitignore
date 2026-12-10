@@ -14,3 +14,4 @@ __pycache__/
 core
 .DS_Store
 target/
+/target
