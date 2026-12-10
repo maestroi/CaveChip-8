@@ -41,9 +41,14 @@ fn main() -> ExitCode {
     });
     let mut cpu = chip8_core::Cpu::new();
     cpu.load_rom(&rom_bytes);
+    let mut max_sound = 0u8;
     for _ in 0..frames {
         cpu.run_frame(500);
+        if cpu.sound > max_sound {
+            max_sound = cpu.sound;
+        }
     }
+    println!("sound_max={} blank={}", max_sound, !cpu.non_blank());
 
     let mut ppm = "P6\n64 32\n255\n".to_string().into_bytes();
     for y in 0..32 {
