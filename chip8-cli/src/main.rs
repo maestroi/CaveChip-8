@@ -202,7 +202,10 @@ fn main() -> ExitCode {
                 chip.key_release(ev.key);
             }
         }
-        chip.step();
+        chip.tick_timers(std::time::Duration::from_nanos(1_000_000_000 / 60));
+        for _ in 0..10 {
+            chip.step();
+        }
     }
     if let Some(path) = &parsed.screenshot {
         if let Err(e) = write_ppm(path, chip.screen()) {
