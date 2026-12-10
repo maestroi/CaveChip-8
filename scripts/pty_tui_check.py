@@ -86,10 +86,12 @@ if moved_back is None:
 os.write(master, b"\x1b")
 esc_sent = True
 esc_start = time.time()
+code = None
 while time.time() - esc_start < deadline_esc:
     wpid, status = os.waitpid(pid, os.WNOHANG)
     if wpid == pid:
         exited = True
+        code = os.waitstatus_to_exitcode(status)
         break
     time.sleep(0.02)
 
@@ -97,10 +99,13 @@ if not exited:
     print("FAIL: TUI did not exit on Esc within 1s")
     os.kill(pid, signal.SIGKILL); os.waitpid(pid, 0); os.close(master); sys.exit(1)
 
-_, status = os.waitpid(pid, 0) if not exited else (pid, 0)
+if code != 0:
+    print(f"FAIL: TUI exited with code {code} (expected 0)")
+    os.close(master); sys.exit(1)
+
 try:
     os.close(master)
 except Exception:
     pass
-print(f"PASS: R 30-35 -> 6-11 in {moved:.2f}s; S back right in {moved_back:.2f}s; Esc exited in {time.time()-esc_start:.2f}s")
+print(f"PASS: R 30-35 -> 6-11 in {moved:.2f}s; S back right in {moved_back:.2f}s; Esc exited with code {code} in {time.time()-esc_start:.2f}s")
 sys.exit(0)
