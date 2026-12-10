@@ -174,17 +174,11 @@ fn main() -> ExitCode {
             }
             // drain pending keyboard bytes
             while let Ok(b) = rx.try_recv() {
-                if b == 0x1b {
+                if cpu.handle_tui_byte(b) {
                     // Esc: exit TUI
                     restore_tty();
                     println!("blank={}", !cpu.non_blank());
                     return ExitCode::SUCCESS;
-                }
-                let c = b as char;
-                let up = c.to_ascii_uppercase();
-                if let Some(idx) = "1234QWERASDFZXCV".find(up) {
-                    let k = idx;
-                    cpu.keys[k] = !cpu.keys[k];
                 }
             }
             let t0 = Instant::now();

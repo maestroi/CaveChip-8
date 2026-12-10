@@ -316,6 +316,21 @@ impl Cpu {
 
     /// Render the 64x32 screen as 64x16 unicode half-block cells (std-only).
     /// Top pixel -> ▀/█, bottom -> ▄/█; both off -> blank cell.
+    /// TUI key-drain: hold-on-press mapping. Returns true if the byte is Esc.
+    /// 'R'/'A' -> keys[7] (left), 'S'/'D' -> keys[9] (right); other bytes ignored.
+    pub fn handle_tui_byte(&mut self, b: u8) -> bool {
+        if b == 0x1b {
+            return true;
+        }
+        let up = b.to_ascii_uppercase();
+        match up {
+            b'R' | b'A' => self.keys[7] = true,
+            b'S' | b'D' => self.keys[9] = true,
+            _ => {}
+        }
+        false
+    }
+
     pub fn render_half_blocks(&self) -> String {
         let mut out = String::new();
         for row in 0..16 {
