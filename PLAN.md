@@ -22,7 +22,7 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [x] `chip8-core`: 0xF018 in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — sound_timer = V[x]; unit test.
 - [x] `chip8-core`: 0xF01E in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — i += V[x] (reference + repo ROMs, e.g. 6-keypad.ch8 `f01e`/`f51e`, use this; the prior plan text "key press -> V[x]" was wrong — get-key is 0xF00A); unit test.
 - [x] `chip8-core`: 0xF01F in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — V[x] = next_rand(); unit test.
-- [ ] `chip8-cli` headless runner: render + eyeball the IBM frame — run the acceptance command, render the PPM via python to PNG, view it, compare against the known-good `1-chip8-logo.ch8` render; confirm the IBM logo is visible; record what looks right/wrong in NOTES.md.
+- [x] `chip8-cli` headless runner: render + eyeball the IBM frame — run the acceptance command, render the PPM via python to PNG, view it, compare against the known-good `1-chip8-logo.ch8` render; confirm the IBM logo is visible; record what looks right/wrong in NOTES.md.
 - [ ] `chip8-core`/`chip8-cli`: resolve the stray right-edge column — verify sprites 4/5 (0x266/0x275 at x=41/x=49) are the ROM's intended output (the ROM draws 6 sprites; same draw path as the known-good logo); fix `chip8-core/src/lib.rs` 0xDxxx draw ONLY if a bug is found; record the verdict in NOTES.md and mark this increment done.
 - [ ] corax+ and flags: headless run exits 0, frame non-blank, shows the documented pass screen (corax+: OK-style pass text; flags: pass display). Fix any core bug the ROMs expose.
 - [ ] `[ux]` UX pass (tester runs like a user): run IBM logo/corax+/flags headless, eyeball the frames, report in NOTES.md (what looks right/wrong).
