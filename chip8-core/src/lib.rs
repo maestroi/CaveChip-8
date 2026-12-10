@@ -167,8 +167,10 @@ impl Cpu {
                         self.pc = self.pc.wrapping_add(2);
                     }
                 }
-                0x00A1 if !self.keys[self.v[x] as usize % 16] => {
-                    self.pc = self.pc.wrapping_add(2);
+                0x00A1 => {
+                    if !self.keys[self.v[x] as usize % 16] {
+                        self.pc = self.pc.wrapping_add(2);
+                    }
                 }
                 _ => unimplemented!("opcode not yet implemented"),
             },
