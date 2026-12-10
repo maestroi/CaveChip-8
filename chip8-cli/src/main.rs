@@ -133,6 +133,17 @@ fn main() -> ExitCode {
     if tui {
         use std::io::{Read, Write};
         use std::time::{Duration, Instant};
+        // Raw mode: no-echo, byte-at-a-time stdin (std-only via stty, libc-free).
+        let _ = std::process::Command::new("stty")
+            .args(["raw", "-echo"])
+            .stdin(std::process::Stdio::inherit())
+            .status();
+        let restore_tty = || {
+            let _ = std::process::Command::new("stty")
+                .args(["sane"])
+                .stdin(std::process::Stdio::inherit())
+                .status();
+        };
         let frame_budget = Duration::from_millis(16); // ~60Hz
         let mut frame = 0usize;
         let limit = frames.unwrap_or(usize::MAX);
@@ -165,6 +176,7 @@ fn main() -> ExitCode {
             while let Ok(b) = rx.try_recv() {
                 if b == 0x1b {
                     // Esc: exit TUI
+                    restore_tty();
                     println!("blank={}", !cpu.non_blank());
                     return ExitCode::SUCCESS;
                 }
@@ -185,6 +197,7 @@ fn main() -> ExitCode {
                 std::thread::sleep(frame_budget - elapsed);
             }
         }
+        restore_tty();
         println!("blank={}", !cpu.non_blank());
         return ExitCode::SUCCESS;
     }
