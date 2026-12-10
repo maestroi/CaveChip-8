@@ -279,6 +279,10 @@ impl Chip8 {
                         self.delay_timer = self.v[x as usize];
                         self.pc = addr;
                     }
+                    0x18 => {
+                        self.sound_timer = self.v[x as usize];
+                        self.pc = addr;
+                    }
                     0x55 => {
                         for i in 0..=x {
                             self.memory[(self.i + i as u16) as usize] = self.v[i as usize];
