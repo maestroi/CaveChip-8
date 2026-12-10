@@ -1,5 +1,26 @@
 //! CHIP-8 machine: loads a ROM, executes a minimal opcode set, exposes screen/keys.
 
+
+/// Standard 5x7 font (16 chars x 5 bytes), stored at 0x050.
+const FONT: [u8; 80] = [
+    0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+    0x20, 0x60, 0x20, 0x20, 0x70, // 1
+    0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+    0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+    0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+    0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+    0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+    0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+    0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+    0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+    0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+    0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+    0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+    0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+    0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+    0xF0, 0x80, 0xF0, 0x80, 0x80, // F
+];
+
 /// Quirks configuration. Defaults are the naive CHIP-8 semantics; quirks land in later increments.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Config {
@@ -100,6 +121,7 @@ impl Chip8 {
             return Err(Error::TooLarge);
         }
         let mut memory = [0u8; 4096];
+        memory[0x050..0x050 + FONT.len()].copy_from_slice(&FONT);
         memory[0x200..0x200 + rom.len()].copy_from_slice(rom);
         Ok(Self {
             memory,
@@ -292,6 +314,23 @@ impl Chip8 {
                     }
                     0x1F => {
                         self.v[x as usize] = self.next_rand();
+                        self.pc = addr;
+                    }
+                    0x0A => {
+                        if let Some(key) = self.keys.iter().position(|&k| k) {
+                            self.v[x as usize] = key as u8;
+                            self.pc = addr;
+                        } // no key: leave pc unchanged (wait)
+                    }
+                    0x29 => {
+                        self.i = 0x050 + (self.v[x as usize] & 0x0F) as u16 * 5;
+                        self.pc = addr;
+                    }
+                    0x33 => {
+                        let val = self.v[x as usize];
+                        self.memory[self.i as usize] = val / 100;
+                        self.memory[self.i as usize + 1] = (val / 10) % 10;
+                        self.memory[self.i as usize + 2] = val % 10;
                         self.pc = addr;
                     }
                     0x55 => {
