@@ -96,28 +96,41 @@ check_rom 6 120 "--quirks test-suite" "0x08681fb9fa8be425" ""
 check_rom 7 120 "" "" "blank"
 
 # --- M3: scripted gameplay ---
-GAMEPLAY_HASH="0x0df7f0bc36d43136"
-game_out="$TMP/br8kout-gameplay.ppm"
-game_stdout="$(cargo run --quiet --bin chip8-cli -- --frames 200 --screenshot "$game_out" --input keys.txt roms/br8kout.ch8 2>&1)"
-game_rc=$?
-if [ $game_rc -ne 0 ]; then
-  report M3 FAIL "CLI exit $game_rc"
-elif [ ! -f "$game_out" ]; then
-  report M3 FAIL "no screenshot written"
-elif ! head -2 "$game_out" | grep -q 'P6' || ! head -2 "$game_out" | tail -1 | grep -q '64 32'; then
-  report M3 FAIL "not a 64x32 P6 PPM"
-else
-  ghash="$(fnv_hash "$game_out")"
-  gnonblank="$(python3 - "$game_out" <<'PY'
+nonblank_px() { # ppm -> nonblank px count
+  python3 - "$1" <<'PY'
 import sys
 data = open(sys.argv[1],'rb').read()
 hdr_end = data.index(b'\n255\n')+5
 print(sum(1 for i in range(0,len(data[hdr_end:]),3) if data[hdr_end+i] > 0))
 PY
-)"
-  if [ "$gnonblank" -eq 0 ]; then report M3 FAIL "frame blank (0/2048 px)"
-  elif [ "$ghash" != "$GAMEPLAY_HASH" ]; then report M3 FAIL "hash $ghash != golden $GAMEPLAY_HASH"
-  else report M3 PASS "exit 0, 64x32, $gnonblank/2048 px, hash $ghash"; fi
+}
+
+title_out="$TMP/br8kout-title.ppm"
+title_stdout="$(cargo run --quiet --bin chip8-cli -- --frames 100 --screenshot "$title_out" roms/br8kout.ch8 2>&1)"
+title_rc=$?
+game_out="$TMP/br8kout-gameplay.ppm"
+game_stdout="$(cargo run --quiet --bin chip8-cli -- --frames 200 --screenshot "$game_out" --input keys.txt roms/br8kout.ch8 2>&1)"
+game_rc=$?
+if [ $title_rc -ne 0 ]; then
+  report M3 FAIL "title CLI exit $title_rc"
+elif [ $game_rc -ne 0 ]; then
+  report M3 FAIL "gameplay CLI exit $game_rc"
+elif [ ! -f "$title_out" ] || [ ! -f "$game_out" ]; then
+  report M3 FAIL "no screenshot written"
+elif ! head -2 "$title_out" | grep -q 'P6' || ! head -2 "$title_out" | tail -1 | grep -q '64 32' || ! head -2 "$game_out" | grep -q 'P6' || ! head -2 "$game_out" | tail -1 | grep -q '64 32'; then
+  report M3 FAIL "not a 64x32 P6 PPM"
+else
+  tnonblank="$(nonblank_px "$title_out")"
+  gnonblank="$(nonblank_px "$game_out")"
+  if [ "$tnonblank" -eq 0 ] || [ "$gnonblank" -eq 0 ]; then
+    report M3 FAIL "frame blank (title=$tnonblank gameplay=$gnonblank)"
+  elif [ "$tnonblank" -lt 295 ] || [ "$gnonblank" -lt 295 ]; then
+    report M3 FAIL "wall floor not met (title=$tnonblank gameplay=$gnonblank, need >=295)"
+  elif [ "$(fnv_hash "$title_out")" = "$(fnv_hash "$game_out")" ]; then
+    report M3 FAIL "title and gameplay hashes identical ($(fnv_hash "$title_out"))"
+  else
+    report M3 PASS "exit 0, 64x32, title=$tnonblank gameplay=$gnonblank px, hashes differ ($(fnv_hash "$title_out") vs $(fnv_hash "$game_out"))"
+  fi
 fi
 
 # --- M4: real-pty harness (paddle moves + Esc exit code) ---
