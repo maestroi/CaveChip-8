@@ -42,6 +42,8 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] fix: quirks/keypad ROMs 5/6 render sparse x-glyphs in default mode (hashes 0x12caba…/0xd5b355… ≠ goldens); make the CLI detect test-suite ROMs (5-quirks/6-keypad) and default to --quirks test-suite + memory[0x1FF]=1, or print a hint when they run without it. Check: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/q.ppm roms/5-quirks.ch8` hashes 0x441378324f3d7925.
 - [x] [ux] re-check: run 5/6 default-mode; screens must match goldens 0x441378324f3d7925 / 0x08681fb9fa8be425, exit 0.
 - [x] [ux] Tester pass over M3: run the game headless with the script like a player, confirm title → gameplay differs, note in NOTES.md.
+- [ ] Strengthen danm8ku (weak: non-blank only) — record golden frame `roms/danm8ku-golden.ppm` + exact FNV-1a hash test (new `chip8-core/tests/danm8ku.rs`); check: `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/danm.ppm roms/danm8ku.ch8` (exit 0, non-blank) then `cargo test -p chip8-core --test danm8ku` exit 0.
+- [ ] Refresh M4 in `scripts/check-milestones.sh` — `--tui` exists now; replace stale `SKIP M4 — no --tui yet` with a smoke check (`printf '\x1b' | --tui --frames 200 roms/br8kout.ch8` exits 0, half-block stdout, prompt Esc exit); check: `sh scripts/check-milestones.sh` exit 0 with M4 PASS (not SKIP).
 - [ ] [ux] Tester pass over M4: run `--tui` over SSH-style terminal, move paddle with A/D, confirm rendering + Esc exit, note in NOTES.md.
 - [ ] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone and runs verify.sh.
 - [ ] [devops] set workspace version (0.1.0) + `CHANGELOG.md` entry.
