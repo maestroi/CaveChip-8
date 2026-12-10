@@ -2,3 +2,4 @@
 
 No check passes yet: the workspace does not exist, so nothing can run (`verify.sh` fails by design).
 When a check passes, add: `- **name** (M#): `command``. Pending checks: IBM logo non-blank frame (M2), corax+/flags pass screens (M3), Br8kout/Danm8ku scripted-input frame diffs (M5/M6).
+- **chip8-core skeleton** (M1): `cargo test -p chip8-core` — load ROM, step clear, screen zeroed, key press/release latches (3 tests).
