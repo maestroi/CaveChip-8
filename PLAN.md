@@ -51,6 +51,6 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] fix: Esc must exit the TUI over a real pty (raw mode + Esc check on every byte, not only on pipe); check: pty harness — send 0x1b, process exits 0 within <1s.
 - [x] [ux] re-check: pty harness — paddle moves with R/S, Esc exits <1s, rendering intact; check: sh scripts/check-milestones.sh exit 0.
 - [x] M4 strengthen: `scripts/check-milestones.sh` M4 step currently runs only `printf '\x1b' | chip8-cli --tui` (pipe), which never exercises the pty path; add a real-pty step (`python3 scripts/pty_tui_check.py target/debug/chip8-cli roms/br8kout.ch8` + `python3 scripts/pty_esc_check.py target/debug/chip8-cli roms/br8kout.ch8`, assert exit 0 and PASS) before the pipe smoke check. Check: `sh scripts/check-milestones.sh` exit 0 with M4 PASS via pty harness.
-- [ ] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone and runs verify.sh.
-- [ ] [devops] set workspace version (0.1.0) + `CHANGELOG.md` entry.
+- [x] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone and runs verify.sh.
+- [x] [devops] set workspace version (0.1.0) + `CHANGELOG.md` entry.
 - [ ] Final: `verify.sh` green end-to-end (build, clippy, fmt, test, evidence), confirm check-milestones.sh all PASS, update NOTES.md with final evidence output.
