@@ -17,3 +17,4 @@
 FAILING (do not trust): 5-quirks previously exited 101 (now fixed); evidence script `scripts/evidence.sh` — missing, not runnable.
 - **F000 arms (FX29/FX33/FX1A)**: `cargo test -p chip8-core --test f000_arms` — exit 0 (3 tests; exact BCD values for FX29/FX33, FX1A no-panic). Red before fix: all 3 failed on unimplemented arm.
 - **ROM 7-beep (sound state, not non-blank)**: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/beep.ppm roms/7-beep.ch8` — exit 0, prints `sound_max=18 blank=true`; all-black frame; `cargo test -p chip8-core --test beep` and `cargo test -p chip8-cli --test beep` pass. Red verified: breaking the 0x0018 (FX18 sound=) arm makes the core test fail (max_sound=0).
+- **draw (0xD000)**: `cargo test -p chip8-core --test draw` — exit 0 (4 tests: clip default, wrap quirk, XOR VF on overlap, no-overlap VF=0). Red verified: disabling clip arm makes draw_clips_at_right_edge_default fail.

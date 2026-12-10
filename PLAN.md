@@ -24,7 +24,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: ROM 5-quirks — diagnose the 0x0000-family panic (lib.rs:82): dump the 0x0000 opcode bytes in `roms/5-quirks.ch8` and confirm the intended semantics of 0x0000 (end-of-test/halt vs SYS); record the answer in NOTES.md. No lib.rs edits.
 - [x] M2: ROM 5-quirks — implement the 0x0000 arm in `chip8-core/src/lib.rs` (single edit in the `0x0000 =>` match arm, one new test in `chip8-core/tests/`); verify `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/5-quirks.ch8` exits 0 with a non-blank frame.
 - [x] M2: ROM 7-beep check is weak — frame is all-black (0/2048 px) yet exit 0; verify the beep ROM's expected behavior (sound timer, no screen) and assert the right thing (sound/timer state, not non-blank) in chip8-cli/src/main.rs + a golden frame or unit test; `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/beep.ppm roms/7-beep.ch8` must exit 0 and the recorded reference/test must match.
-- [ ] M2: 8xy draw opcode (with wrap/clip quirk) + unit tests.
+- [x] M2: 8xy draw opcode (with wrap/clip quirk) + unit tests.
 - [ ] M2: display/timer tick + delay/sound timer opcodes (FX07, FX15, FX18, FX1E, FX1F) + unit tests.
 - [ ] M2: stack + keypad opcodes (CALL, RET, FX0A, FX1A) + unit tests.
 - [ ] M2: quirks config (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) with test-suite defaults; quirks test ROM path; unit test.
