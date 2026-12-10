@@ -112,8 +112,21 @@ PY
   else report M3 PASS "exit 0, 64x32, $gnonblank/2048 px, hash $ghash"; fi
 fi
 
-# --- M4: not implemented ---
-report M4 SKIP "no --tui yet"
+# --- M4: --tui smoke ---
+m4_start=$(date +%s)
+m4_out="$TMP/m4.out"
+printf '\x1b' | cargo run --quiet --bin chip8-cli -- --tui --frames 200 roms/br8kout.ch8 >"$m4_out" 2>&1
+m4_rc=$?
+m4_elapsed=$(( $(date +%s) - m4_start ))
+if [ $m4_rc -ne 0 ]; then
+  report M4 FAIL "--tui exit $m4_rc"
+elif ! grep -q '[▀▄█]' "$m4_out"; then
+  report M4 FAIL "no half-block screen in output"
+elif [ "$m4_elapsed" -gt 20 ]; then
+  report M4 FAIL "Esc exit took ${m4_elapsed}s (>20s)"
+else
+  report M4 PASS "exit 0, half-block screen, Esc exit (${m4_elapsed}s)"
+fi
 
 if [ "$fail" -ne 0 ]; then
   echo "check-milestones: FAIL" >&2
