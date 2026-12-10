@@ -13,11 +13,16 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [ ] `[devops]` Workspace skeleton: root `Cargo.toml`, `chip8-core` (lib) and `chip8-cli` (bin) crates; `cargo build` succeeds; `chip8-cli --help` prints usage. (M1)
 - [ ] `chip8-core` skeleton: `Chip8::new(rom, cfg)` loads ROM, `step()` executes a minimal opcode set (e.g. 0x00E0 clear, 0x00EE return), `screen()` returns 64x32 buffer, key press/release latches; unit test: load ROM, step, screen clears.
 - [ ] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
-- [ ] `[devops]` CI/build-from-fresh-clone + versioning: GitHub Actions workflow (fmt/clippy/test/build), `cargo package`-style build check from a fresh clone in a temp dir, crate version 0.1.0 in both crates.
-- [ ] `[check]` Build a check for every ACCEPTANCE.md milestone: `scripts/check_milestones.sh` runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
+- [ ] `[devops]` crate versions 0.1.0 in both crates + GitHub Actions workflow (fmt/clippy/test/build).
+- [ ] `[devops]` fresh-clone build check: build the workspace from a fresh clone in a temp dir (`cargo package`-style).
+- [ ] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
 
 ## Group 1 — MVP: real core, headless screenshots (M2, M3)
-- [ ] `chip8-core`: full opcode set — arithmetic/logic/shift/jump/subroutines/display/timer/key/sound semantics; `tick_timers` at 60 Hz; quirks defaults (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) per GOAL; unit tests for the core opcodes.
+- [ ] `chip8-core`: arithmetic/immediate/skip/jump/rand opcodes — 0x3xxx (skip if V==imm), 0x4xxx (skip if V==imm), 0x5xxx (skip if V==V), 0x6xxx (set imm), 0x7xxx (add imm), 0x9xxx (skip if V!=V), 0xA000 (set I), 0xB000 (jump to I+V[x], jump-with-offset quirk), 0xC000 (rand & imm); unit tests for the core opcodes.
+- [ ] `chip8-core`: logic/shift opcodes 0x8xxx (set/or/and/xor/add/sub/shr/sub/shl) with shift + vF-reset + wrap/clip quirks; unit tests.
+- [ ] `chip8-core`: subroutines + display — 0x00EE (return), 0xDxxx (display, wrap/clip quirk); unit tests.
+- [ ] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
+- [ ] `chip8-core`: key/sound opcodes — 0xE0xx (skip if key pressed), 0xF018 (sound = V[x]), 0xF01E (key press -> V[x]), 0xF01F (rand -> V[x]); unit tests.
 - [ ] Headless screenshot pipeline: `chip8-cli --frames N --screenshot out.ppm roms/2-ibm-logo.ch8` exits 0, writes a non-blank PPM showing the IBM logo (compare by eye).
 - [ ] corax+ and flags: headless run exits 0, frame non-blank, shows the documented pass screen (corax+: OK-style pass text; flags: pass display). Fix any core bug the ROMs expose.
 - [ ] `[ux]` UX pass (tester runs like a user): run IBM logo/corax+/flags headless, eyeball the frames, report in NOTES.md (what looks right/wrong).
