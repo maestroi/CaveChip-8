@@ -34,10 +34,13 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: check-milestones — `scripts/check-milestones.sh` runs the headless screenshots, asserts exit 0 + non-blank 64x32 + differ-from-blank per milestone, reports per-milestone PASS/FAIL.
 - [x] M3: `--input keys.txt` (frame number + key press/release) parsing + scripted key events in `chip8-cli`; `cargo test`.
 - [x] M3: game run — br8kout title screen non-blank; record golden frame; `cargo test`.
-- [ ] M3: game run — scripted moves + a shot → frame differs, non-blank; record golden frame. File: `roms/br8kout-gameplay.ppm` (git-ignored) + new test `chip8-core/tests/br8kout_gameplay.rs` (differs from title golden 0xf5a53a95f3431e66, non-blank, exact FNV-1a hash). Command: `cargo run --bin chip8-cli -- --frames 200 --screenshot /tmp/game.ppm --input keys.txt roms/br8kout.ch8` then `cargo test -p chip8-core --test br8kout_gameplay` (exit 0). Also refresh `scripts/check-milestones.sh`: M3 no longer skips on 'no --input yet' (input exists) — run the scripted-gameplay golden check; M4 stays SKIP (no --tui yet).
-- [ ] M4: TUI — `--tui` draws 64x32 screen with unicode half-blocks, ~60Hz timers, 1234/QWER/ASDF/ZXCV keypad, reads keyboard, exits on Esc (std-only, no external crates).
+- [ ] M3: game run — scripted moves + a shot → frame differs, non-blank; record golden frame. File: `roms/br8kout-gameplay.ppm` (git-ignored) + new test `chip8-core/tests/br8kout_gameplay.rs` (differs from title golden 0xf5a53a95f3431e66, non-blank, exact FNV-1a hash). Command: `cargo run --bin chip8-cli -- --frames 200 --screenshot /tmp/game.ppm --input keys.txt roms/br8kout.ch8` then `cargo test -p chip8-core --test br8kout_gameplay` (exit 0).
+- [ ] M3: refresh `scripts/check-milestones.sh` — M3 no longer skips on 'no --input yet' (input exists); run the scripted-gameplay golden check (br8kout-gameplay hash); M4 stays SKIP (no --tui yet).
+- [ ] M4: TUI renderer — `--tui` draws the 64x32 screen with unicode half-blocks and ~60Hz timers (std-only, no external crates).
+- [ ] M4: TUI input — 1234/QWER/ASDF/ZXCV keypad, reads keyboard, exits on Esc (std-only).
 - [ ] [ux] Tester pass over M2: run each ROM like a user (`cargo run --bin chip8-cli -- --frames N --screenshot …`), confirm logos/pass text render, note anything unreadable/broken in NOTES.md.
 - [ ] [ux] Tester pass over M3: run the game headless with the script like a player, confirm title → gameplay differs, note in NOTES.md.
 - [ ] [ux] Tester pass over M4: run `--tui` over SSH-style terminal, move paddle with A/D, confirm rendering + Esc exit, note in NOTES.md.
-- [ ] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone, runs verify.sh; set workspace version (0.1.0) + `CHANGELOG.md` entry.
+- [ ] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone and runs verify.sh.
+- [ ] [devops] set workspace version (0.1.0) + `CHANGELOG.md` entry.
 - [ ] Final: `verify.sh` green end-to-end (build, clippy, fmt, test, evidence), confirm check-milestones.sh all PASS, update NOTES.md with final evidence output.
