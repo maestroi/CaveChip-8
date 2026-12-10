@@ -1,3 +1,3 @@
-**Focus:** Wire the real core into the headless runner so the IBM logo ROM draws — `cargo build --workspace && ./target/debug/chip8-cli --frames 20 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` exits 0 and writes a non-blank PPM (M2 canary; this is the root blocker for M2/M3/M5/M6).
-**Parked:** TUI, evidence ratchet, conformance polish, verify.sh wiring — nothing until the core runs headless; verify.sh is off-limits to the loop.
-**Watch:** The same root cause behind every failing check (blank frames) is missing opcodes in chip8-core/src/lib.rs step(); do not add polish or evidence work ahead of it.
+**Focus:** Wire the real games headless — add the missing 0x5xxx/0xE0xx/0xF0xx opcodes to `chip8-core/src/lib.rs` `step()` (plus tick_timers from chip8-cli) so Danm8ku/Br8kout actually draw: `./target/debug/chip8-cli --frames 2000 --screenshot /tmp/danm8ku.ppm roms/danm8ku.ch8` (exit 0 + nonzero pixels; Br8kout paddle must move under 7/9 scripted input).
+**Parked:** TUI (M4), evidence.sh ratchet (M7), verify.sh wiring (off-limits), conformance polish — nothing ahead of the games drawing.
+**Watch:** blank-frame root cause is missing opcodes (danm8ku uses 0x5xxx/0xE0xx/0xF0xx beyond what the core handles; br8kout needs 7/9-key paddle response), not a CLI bug; do not chase the quirks ROM or add evidence/polish work ahead of it.

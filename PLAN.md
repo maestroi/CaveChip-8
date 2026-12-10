@@ -12,6 +12,9 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 ## Group 0 — Walking skeleton (M1: workspace builds, --help prints)
 - [!] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
 
+- [ ] Wire the games headless: add the missing 0x5xxx (0x5XY2/0x5XY3), 0xE0xx (0xE0xx beyond 0x9E/0xA1) and 0xF0xx low-byte opcodes (0xF015/0xF01E/0xF055/0xF065/0xF155/0xF165/0xF31E/0xF38D/0xF3FD/0xF755/0xF765/0xF8CF/0xF99D/0xFA1E/0xFB1E/0xFBCD/0xFF07/0xFF15/0xFF22/0xFF40/0xFF4A/0xFF4F/0xFF68/0xFF0A) to `chip8-core/src/lib.rs` `step()` (plus a tick_timers call from `chip8-cli`) so the real games render — command: `./target/debug/chip8-cli --frames 2000 --screenshot /tmp/danm8ku.ppm roms/danm8ku.ch8` must exit 0 with nonzero pixels.
+- [ ] `[check]` Danm8ku blank frame (M6): `./target/debug/chip8-cli --frames 20 --screenshot /tmp/danm8ku.ppm roms/danm8ku.ch8` exits 0 but writes a blank PPM (0 nonzero bytes; 108 nonzero only at 2000 frames) — fix `chip8-core/src/lib.rs` so the game draws.
+
 ## Group 1 — MVP: real core, headless screenshots (M2, M3)
 - [x] `chip8-core`: 0xF01F in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — V[x] = next_rand(); unit test.
 - [x] `chip8-cli` headless runner: render + eyeball the IBM frame — run the acceptance command, render the PPM via python to PNG, view it, compare against the known-good `1-chip8-logo.ch8` render; confirm the IBM logo is visible; record what looks right/wrong in NOTES.md.
