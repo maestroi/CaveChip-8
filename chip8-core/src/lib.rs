@@ -83,6 +83,7 @@ pub struct Chip8 {
     screen: [u8; 64 * 32],
     keys: [bool; 16],
     _cfg: Config,
+    rng: u32,
 }
 
 impl Chip8 {
@@ -106,6 +107,7 @@ impl Chip8 {
             screen: [0; 64 * 32],
             keys: [false; 16],
             _cfg: cfg,
+            rng: rom.iter().fold(0x9E3779B9u32, |a, &b| a.wrapping_mul(0x01000193).wrapping_add(b as u32)) | 1,
         })
     }
 
@@ -155,6 +157,10 @@ impl Chip8 {
                     self.pc = addr;
                 }
             }
+            o if o & 0xF000 == 0xC000 => {
+                self.v[x as usize] = self.next_rand() & imm;
+                self.pc = addr;
+            }
             0x00E0 => {
                 self.screen.fill(0);
                 self.pc = addr;
@@ -190,6 +196,16 @@ impl Chip8 {
                 self.pc = addr;
             }
         }
+    }
+
+    fn next_rand(&mut self) -> u8 {
+        // xorshift32, deterministic seed from ROM bytes
+        let mut s = self.rng;
+        s ^= s << 13;
+        s ^= s >> 17;
+        s ^= s << 5;
+        self.rng = s;
+        (s >> 24) as u8
     }
 
     /// Register x value.
