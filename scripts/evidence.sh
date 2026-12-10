@@ -35,8 +35,27 @@ PY
 beep_sound="$(echo "$beep_stdout" | sed -n 's/.*sound_max=\([0-9]*\).*/\1/p')"
 beep_blank="$(echo "$beep_stdout" | sed -n 's/.*blank=\(true\|false\).*/\1/p')"
 
+logo_hash="$(python3 - "$logo_out" <<'PYH'
+import sys
+data = open(sys.argv[1], 'rb').read()
+hdr_end = data.index(b'\n', data.index(b'\n', data.index(b'\n') + 1) + 1) + 1
+pix = data[hdr_end:]
+h = 0xcbf29ce484222325
+for i in range(0, 64 * 32 * 3, 3):
+    b = 1 if (pix[i] or pix[i+1] or pix[i+2]) else 0
+    h ^= b
+    h = (h * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
+print("0x%016x" % h)
+PYH
+)"
+EXPECTED_HASH="0xc5ca8a7e88b3f661"
+if [ "$logo_hash" != "$EXPECTED_HASH" ]; then
+  echo "evidence: FAIL - logo hash $logo_hash != expected $EXPECTED_HASH (vs roms/1-golden.ppm)" >&2
+  exit 1
+fi
+
 cat > "$EVDIR/evidence.txt" <<TXT
-logo: sound_max=$logo_sound blank=$logo_blank nonblank=$logo_nonblank
+logo: sound_max=$logo_sound blank=$logo_blank nonblank=$logo_nonblank hash=$logo_hash
 beep: sound_max=$beep_sound blank=$beep_blank
 TXT
 cp "$logo_out" "$EVDIR/frame.ppm"
