@@ -1,12 +1,12 @@
 # LESSONS.md — cavechip-8 playbook (history in NOTES.md; verify with ./verify.sh)
 
 ## Where things live
-- Workspace (Cargo.toml): chip8-core (lib) + chip8-cli (bin), std-only, no external crates. verify.sh = fmt + clippy(-D warnings) + build + test -> "verify: OK". verify.sh is PROTECTED — never edit it (session aborts).
+- Workspace (Cargo.toml): chip8-core (lib) + chip8-cli (bin), std-only, no external crates. `verify.sh` = fmt + clippy(-D warnings) + build + test -> "verify: OK". verify.sh is PROTECTED — never edit it (session aborts).
 - chip8-core/src/lib.rs: `Quirks` { shift_reset_vf, shift_v_x_only, vf_reset_on_logic, load_store_increment, jump_with_offset, wrap_clip }; Default = all-off + wrap_clip=true (clip); `Quirks::test_suite()` = all-off + wrap_clip=false (wrap). `Cpu`: memory[4096]@0x200, v[16], i, pc, stack/sp, delay/sound, screen[2048], keys[16], halted. `step()` dispatches on op & 0xF000; unhandled arms = `unimplemented!()`. Also: run_frame, tick_timers (floor 0), draw (clip default; wrap via %64/32 when off), render_half_blocks, handle_tui_byte, load_rom, non_blank.
 - chip8-cli/src/main.rs: args `--tui [--frames N] [--screenshot out.ppm] [--quirks test-suite] [--input keys.txt] <rom>`; headless needs frames+screenshot+rom; prints `sound_max=N blank=true|false`; blank frame still exits 0. Auto test-suite quirks + memory[0x1FF]=1 when rom stem starts with 5-quirks/6-keypad (explicit --quirks wins; unknown exit 2). --input lines `<frame> <key> <down|up>` (key 0-f or 1234QWERASDFZXCV; bad line exit 2). TUI: stty raw/sane (unix pty only; pipe stdin prints stty noise, behavior unchanged), ~16ms/frame.
-- scripts/evidence.sh: logo+beep headless -> git-dir/openloop-evidence/{frame.ppm,beep.ppm,evidence.txt}; exact FNV-1a gate (0xc5ca8a7e88b3f661) BEFORE the evidence.min ratchet (raise only; min=520); beep sound_max=18 + blank. NOT wired into verify.sh (protected); CI runs it (.github/workflows/ci.yml lines 30-31).
-- scripts/check-milestones.sh: M1 build; M2 roms 1-6 exact FNV-1a vs git-ignored goldens (3-6 --quirks test-suite; roms 4/5 exact hashes are STALE pre-VF-fix — tests use ratchets), rom 7 blank+sound_max=18; M3 gameplay exact hash 0x0df7f0bc36d43136 (STALE — tests use 13px wall floor); M4 real-pty harnesses then pipe-Esc smoke (skip on pty failure).
-- scripts/ref_compare.py: block-downsample 12x12->64x32, yellow mask >200, pixel-mismatch vs .git/openloop-ref/{flags,quirks}.png. Used by goldens.rs golden_4/5 (<=172/<=492) + auto_test_suite.rs 5-quirks (<=492).
+- scripts/evidence.sh: logo+beep headless -> git-dir/openloop-evidence/{frame.ppm,beep.ppm,evidence.txt}; exact FNV-1a hash gate (0xc5ca8a7e88b3f661) BEFORE the evidence.min ratchet (raise only; min=520); beep sound_max=18 + blank. NOT wired into verify.sh (protected); CI runs it (.github/workflows/ci.yml lines 30-31).
+- scripts/check-milestones.sh: M1 build; M2 roms 1-6 exact FNV-1a vs git-ignored goldens (3-6 --quirks test-suite; roms 4/5 exact hashes STALE pre-VF-fix — tests use ratchets), rom 7 blank+sound_max=18; M3 gameplay exact hash 0x0df7f0bc36d43136 (STALE — tests use 13px wall floor); M4 real-pty harnesses then pipe-Esc smoke (skip on pty failure).
+- scripts/ref_compare.py: block-downsample 12x12->64x32, yellow mask (r,g>200, mean>0.5), pixel-mismatch vs .git/openloop-ref/{flags,quirks}.png. Used by goldens.rs golden_4/5 (<=172/<=492) + auto_test_suite.rs 5-quirks (<=492).
 - scripts/generate-goldens.sh: regenerate git-ignored roms/*-golden.ppm from committed ROMs (fresh clone only; never commit goldens).
 - scripts/pty_tui_check.py / pty_esc_check.py / pty_full_layout_check.py: python3 pty.fork harnesses — 32 layout keys + lowercase, R/S paddle 30-35->6-11, Esc exit 0 <1s (exit code asserted). 1s paddle deadline (flaky under load; do not loosen).
 - Tests: chip8-core/tests/ (logo, arith, jump, load_store, skip_key, f000_arms, halt, draw, timer_ops, stack_keypad, quirks, tui_keys, tui_keys_full, tui, beep, goldens, br8kout_title/gameplay, danm8ku, vf_flag_order, unimplemented_arms); chip8-cli/tests/ (blank_frame, input, quirks, tui, tui_pty, tui_keys_pty, tui_esc_pty, tui_full_layout_pty, auto_test_suite, beep, logo_hash, tui_input).
@@ -34,7 +34,7 @@
 - Non-blank/pixel-count proves nothing — compare against golden hash (exact for good ROMs; ref-compare ratchet for weak ones); 7-beep blank frame is expected (assert sound_max).
 - 4/5 exact-hash asserts in scripts/check-milestones.sh are stale pre-VF-fix — do NOT trust them; tests use ratchets. Never re-record a golden from self-recorded post-fix output without an outside reference comparison.
 - goldens.rs golden_4/golden_5 + auto_test_suite.rs 5-quirks use pixel-mismatch ratchets vs reference PNGs (may not grow) — re-record exact hashes ONLY after the screen matches the reference (4-flags: HAPPY/CARRY/OTHER labels, no ✗; 5-quirks: all-pass at 180f).
-- br8kout title/gameplay wall ratchets (floor 13px) are weak — no full brick wall (GOAL.md). Re-record only after the wall renders.
+- br8kout title/gameplay wall ratchets (floor 13px) are stale — measured 295/2048 after VF fix; raise to 295 only when the wall is confirmed (title/gameplay exact hashes pending; no reference image exists).
 - evidence.sh is NOT wired into verify.sh — never edit verify.sh or add a build.rs/test hook to force it (build.rs deadlocks on the target-dir lock; tests' stdout is suppressed; precomputed evidence is fake); M5 literal "runs from verify.sh" leg left unchecked, recorded in PLAN.md; CI runs evidence.sh instead.
 - TUI key hold is hold-on-press (no key-up) — paddle games need scripted --input for true hold; don't hack.
 - pty harnesses are flaky under parallel load (1s paddle-move deadline vs ~0.77s typical) — PLAN.md pending: generous deadline or retry; keep PASS-line format; do NOT loosen the paddle-column asserts (a reviewer rejected that).
@@ -44,9 +44,10 @@
 - 5/6 default-mode: CLI auto-applies test-suite quirks (stem 5-quirks/6-keypad) — explicit --quirks wins; 6-keypad exact-hash unchanged, 5-quirks ratchet <=492.
 - pty harness asserts Esc exit 0 — harness can pass on a panic otherwise; keep the exit-code assert.
 - DANM8KU: re-recorded post-VF-fix (no reference image exists); 4/5/br8kout re-records are forbidden without reference comparison.
+- 4-flags result-screen root cause (in flight, not fixed): result rows drawn by CALL 0x276 (hardcoded I=0x565, `DRAW V13 V14 4; V13+=4`) + CALL 0x280/0x290; col1 shows 4 glyphs (x=0,4,8,12) instead of 5 — missing x=16; col3 rows draw via leading-nonzero v[1..12] loop. Do NOT re-record goldens; only lower the flags ratchet (measured 160px, ratchet <=172).
 
 ## Current state / stale legs (verify against the tree, not this)
-- 4-flags mismatch 160px (measured) vs flags.png but ratchet still <=172 — lowering it is pending, do NOT re-record the golden.
+- 4-flags mismatch 160px (measured) vs flags.png but ratchet still <=172 — lowering pending (do NOT re-record the golden).
 - check-milestones rom 4/5 + M3 exact-hash legs still stale (scripts/check-milestones.sh untouched); tests use ratchets. Do not trust those PASS/FAIL lines.
 - M5 "runs from verify.sh" leg blocked (protected verify.sh); evidence.sh runs in CI only.
 - br8kout wall floor 13px (not 295); 4-flags/5-quirks re-records only after screens match references; pty deadline robustness pending.
