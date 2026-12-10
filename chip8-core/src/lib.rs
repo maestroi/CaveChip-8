@@ -165,6 +165,16 @@ impl Chip8 {
                     self.pc = addr;
                 }
             }
+            o if o & 0xF000 == 0xE000 => {
+                let key = self.v[x as usize] & 0x0F;
+                let pressed = self.keys[key as usize];
+                let skip = match o & 0x00FF {
+                    0x009E => pressed,
+                    0x00A1 => !pressed,
+                    _ => false,
+                };
+                self.pc = if skip { addr + 2 } else { addr };
+            }
             o if o & 0xF000 == 0xC000 => {
                 self.v[x as usize] = self.next_rand() & imm;
                 self.pc = addr;

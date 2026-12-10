@@ -18,7 +18,7 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [x] `chip8-core`: shift/sub-borrow opcodes 0x8xxx — 0x8006 (shr, vF reset + wrap/clip quirk), 0x8007 (sub, vF reset + borrow quirk), 0x800E (shl, vF reset + wrap/clip quirk); unit tests.
 - [x] `chip8-core`: subroutines + display — 0x00EE (return), 0xDxxx (display, wrap/clip quirk); unit tests.
 - [x] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
-- [ ] `chip8-core`: 0xE0xx skip-if-key-pressed in `step()` (chip8-core/src/lib.rs) — `0xEx9E` skip if V[x]'s key pressed, `0xExA1` skip if not pressed, key = V[x] & 0x0F (x = bits 8-11), skip pc = addr+2; unit tests in chip8-core/tests/.
+- [x] `chip8-core`: 0xE0xx skip-if-key-pressed in `step()` (chip8-core/src/lib.rs) — `0xEx9E` skip if V[x]'s key pressed, `0xExA1` skip if not pressed, key = V[x] & 0x0F (x = bits 8-11), skip pc = addr+2; unit tests in chip8-core/tests/.
 - [ ] `chip8-core`: 0xF018 in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — sound_timer = V[x]; unit test.
 - [ ] `chip8-core`: 0xF01E in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — i += V[x] (reference + repo ROMs, e.g. 6-keypad.ch8 `f01e`/`f51e`, use this; the prior plan text "key press -> V[x]" was wrong — get-key is 0xF00A); unit test.
 - [ ] `chip8-core`: 0xF01F in the 0xF0xx arm of `step()` (chip8-core/src/lib.rs) — V[x] = next_rand(); unit test.
