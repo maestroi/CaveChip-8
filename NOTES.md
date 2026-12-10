@@ -1,2 +1,3 @@
 - Workspace skeleton: root Cargo.toml + chip8-core lib + chip8-cli bin. `cargo build`/`cargo test`/`cargo clippy` green; `chip8-cli --help` prints usage. Test: chip8-cli/tests/help.rs (failed red before impl: empty stdout).
 - `.gitignore` was missing `target/` despite TOOLS.md claiming otherwise; added it.
+- [qa] - ./verify.sh: cargo check/test/clippy all green, "verify: OK" (test help_prints_usage ok) | - ./target/debug/chip8-cli --help: prints Usage/options/example, exit 0 | - Workspace: root Cargo.toml (members chip8-core lib + chip8-cli bin), chip8-core/src/lib.rs, chip8-cli/src/main.rs, chip8-cli/tests/help.rs; git status clean | - scripts/evidence.sh does not exist (M7 not claimed); no other commands claimed. M1 met.
