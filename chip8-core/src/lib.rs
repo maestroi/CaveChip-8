@@ -161,6 +161,39 @@ impl Chip8 {
                 self.v[x as usize] = self.next_rand() & imm;
                 self.pc = addr;
             }
+            o if o & 0xF000 == 0x8000 => {
+                let x = x as usize;
+                let y = y as usize;
+                match o & 0x000F {
+                    0 => {
+                        self.v[x] = self.v[y];
+                    }
+                    1 => {
+                        self.v[x] |= self.v[y];
+                        self.v[15] = 0;
+                    }
+                    2 => {
+                        self.v[x] &= self.v[y];
+                        self.v[15] = 0;
+                    }
+                    3 => {
+                        self.v[x] ^= self.v[y];
+                        self.v[15] = 0;
+                    }
+                    4 => {
+                        let sum = self.v[x] as u16 + self.v[y] as u16;
+                        self.v[15] = u8::from(sum > 0xFF);
+                        self.v[x] = sum as u8;
+                    }
+                    5 => {
+                        let borrow = self.v[x] < self.v[y];
+                        self.v[15] = u8::from(!borrow);
+                        self.v[x] = self.v[x].wrapping_sub(self.v[y]);
+                    }
+                    _ => {}
+                }
+                self.pc = addr;
+            }
             0x00E0 => {
                 self.screen.fill(0);
                 self.pc = addr;
