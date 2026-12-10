@@ -72,7 +72,16 @@ fn main() -> ExitCode {
     });
     let mut cpu = chip8_core::Cpu::new();
     cpu.load_rom(&rom_bytes);
-    match quirks.as_deref() {
+    let test_suite_rom = std::path::Path::new(&rom)
+        .file_stem()
+        .map(|s| s.to_string_lossy())
+        .map(|s| s.starts_with("5-quirks") || s.starts_with("6-keypad"))
+        .unwrap_or(false);
+    let quirks: Option<&str> = match quirks.as_deref() {
+        None if test_suite_rom => Some("test-suite"),
+        other => other,
+    };
+    match quirks {
         Some("test-suite") => {
             // force CHIP-8 selection (value 1) for the Timendus quirks test ROM
             cpu.memory[0x1FF] = 1;
