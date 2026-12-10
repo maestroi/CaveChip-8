@@ -122,11 +122,27 @@ fn main() -> ExitCode {
     }
 
     if tui {
-        use std::io::Write;
+        use std::io::{Read, Write};
         use std::time::{Duration, Instant};
         let frame_budget = Duration::from_millis(16); // ~60Hz
         let mut frame = 0usize;
         let limit = frames.unwrap_or(usize::MAX);
+        // Keyboard reader thread: pushes stdin bytes to a channel.
+        let (tx, rx) = std::sync::mpsc::channel::<u8>();
+        std::thread::spawn(move || {
+            let mut stdin = std::io::stdin();
+            let mut buf = [0u8; 1];
+            loop {
+                match stdin.read(&mut buf) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {
+                        if tx.send(buf[0]).is_err() {
+                            break;
+                        }
+                    }
+                }
+            }
+        });
         loop {
             if frame >= limit || cpu.halted {
                 break;
@@ -134,6 +150,20 @@ fn main() -> ExitCode {
             for &(f, k, down) in &events {
                 if f == frame {
                     cpu.keys[k as usize] = down;
+                }
+            }
+            // drain pending keyboard bytes
+            while let Ok(b) = rx.try_recv() {
+                if b == 0x1b {
+                    // Esc: exit TUI
+                    println!("blank={}", !cpu.non_blank());
+                    return ExitCode::SUCCESS;
+                }
+                let c = b as char;
+                let up = c.to_ascii_uppercase();
+                if let Some(idx) = "1234QWERASDFZXCV".find(up) {
+                    let k = idx;
+                    cpu.keys[k] = !cpu.keys[k];
                 }
             }
             let t0 = Instant::now();

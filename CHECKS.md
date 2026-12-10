@@ -32,3 +32,4 @@
 
 - **check-milestones M3 (scripted gameplay)**: `sh scripts/check-milestones.sh` — exit 0; M3 PASS (exit 0, 64x32 PPM, 13/2048 px non-blank, FNV-1a 0x0df7f0bc36d43136 == roms/br8kout-gameplay.ppm golden, differs from title 0xf5a53a95f3431e66); M4 SKIP (no --tui). Red verified: corrupted golden -> FAIL M3, exit 1.
 - **TUI renderer (M4)**: `cargo test --test tui` (core: exact half-block rendering; cli: `--tui --frames 3` exits 0, stdout contains unicode half-blocks, >= ~40ms for 3 frames). Red verified: swapping '▀'->'▄' fails the exact-render test; restored. Real run: `./target/debug/chip8-cli --tui --frames 20 roms/1-chip8-logo.ch8` -> exit 0, ~0.32s (16ms/frame).
+- **TUI input (M4)**: `cargo test -p chip8-cli --test tui_input` — exit 0 (Esc exits 200-frame run promptly, key bytes mapped without panic; red verified pre-fix: Esc test failed 3.2s). Real run: `--tui --frames N roms/1-chip8-logo.ch8` reads stdin, toggles 1234QWERASDFZXCV keys, exits on Esc.
