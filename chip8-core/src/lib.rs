@@ -190,6 +190,20 @@ impl Chip8 {
                         self.v[15] = u8::from(!borrow);
                         self.v[x] = self.v[x].wrapping_sub(self.v[y]);
                     }
+                    6 => {
+                        self.v[15] = self.v[y] & 1;
+                        self.v[x] = self.v[y] >> 1;
+                    }
+                    7 => {
+                        // 0x8007: VX = VY - VX; VF = 1 if no borrow (VY >= VX)
+                        let borrow = self.v[y] < self.v[x];
+                        self.v[15] = u8::from(!borrow);
+                        self.v[x] = self.v[y].wrapping_sub(self.v[x]);
+                    }
+                    0x0E => {
+                        self.v[15] = self.v[y] >> 7;
+                        self.v[x] = self.v[y] << 1;
+                    }
                     _ => {}
                 }
                 self.pc = addr;
