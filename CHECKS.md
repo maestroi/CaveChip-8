@@ -14,7 +14,7 @@
 
 - **halt (0x0000)**: `cargo test -p chip8-core --test halt` — exit 0 (1 test, halts on 0x0000; red before fix: panicked on unimplemented arm).
 - **ROM 5-quirks**: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/out.ppm roms/5-quirks.ch8` — exit 0, non-blank (318/2048 px, hash 0x441378324f3d7925 == golden).
-- **evidence.sh (M5a)**: `sh scripts/evidence.sh` — exit 0; "evidence: min held at 520", logo nonblank=520, beep sound_max=18 blank=true; evidence.txt written to git-dir/openloop-evidence/. verify.sh wiring BLOCKED (protected file).
+- **evidence.sh (M5a)**: `sh scripts/evidence.sh` — exit 0; "evidence: min held at 520", logo nonblank=520, beep sound_max=18 blank=true; evidence.txt written to git-dir/openloop-evidence/. verify.sh wiring BLOCKED (protected file). WEAK: the logo leg asserts only a nonblank count (520), not an exact-hash compare — see PLAN.md increment to strengthen it.
 - **F000 arms (FX29/FX33/FX1A)**: `cargo test -p chip8-core --test f000_arms` — exit 0 (3 tests; exact BCD values for FX29/FX33, FX1A no-panic). Red before fix: all 3 failed on unimplemented arm.
 - **ROM 7-beep (sound state, not non-blank)**: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/beep.ppm roms/7-beep.ch8` — exit 0, prints `sound_max=18 blank=true`; all-black frame; `cargo test -p chip8-core --test beep` and `cargo test -p chip8-cli --test beep` pass. Red verified: breaking the 0x0018 (FX18 sound=) arm makes the core test fail (max_sound=0).
 - **draw (0xD000)**: `cargo test -p chip8-core --test draw` — exit 0 (4 tests: clip default, wrap quirk, XOR VF on overlap, no-overlap VF=0). Red verified: disabling clip arm makes draw_clips_at_right_edge_default fail.

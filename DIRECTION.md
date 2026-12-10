@@ -1,3 +1,3 @@
-**Focus:** Nothing new — all ground-truth checks pass (evidence.sh min held at 520, goldens 7/7 exact-hash, check-milestones all PASS incl M3/M4-pty, verify.sh OK). Prove the M5 residual honestly: `sh scripts/evidence.sh` exit 0 + verify.sh green, then leave the M5 literal leg unchecked.
-**Parked:** Do not edit verify.sh (protected; editing aborts the session) and do not start new feature work; the M5 literal 'runs from verify.sh' leg is the only unchecked item and is blocked — CI runs evidence.sh instead.
-**Watch:** No recurring failure pattern; no open root cause. Do not weaken or re-run passing checks.
+**Focus:** All ground-truth checks pass (evidence 520/18 held, 7/7 goldens exact-hash, check-milestones OK, verify.sh green). Strengthen evidence.sh to assert the exact logo hash 0xc5ca8a7e88b3f661 (not just nonblank=520) — the one weak check left; prove via `sh scripts/evidence.sh` exit 0 with the hash assertion in place.
+**Parked:** Do not edit verify.sh (protected); do not re-run passing checks; M5 literal 'runs from verify.sh' leg stays unchecked — blocked by the protected file, CI runs evidence.sh instead.
+**Watch:** No recurring failure pattern; the M5 evidence-wiring block is the only open item (structural, not a bug). Do not churn polish or duplicate re-verify increments.
