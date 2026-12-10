@@ -30,8 +30,9 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [ ] `[ux]` UX pass: tester plays Br8kout and Danm8ku in the TUI like a user, reports in NOTES.md (does it play? what breaks?).
 
 ## Group 3 — Evidence ratchet and conformance (M7)
-- [ ] `scripts/evidence.sh`: runs headless commands, saves frame.ppm + evidence.txt into `$(git rev-parse --git-dir)/openloop-evidence/`, ratchets `evidence.min` (raise, never lower); paste real output in NOTES.md.
+- [ ] `scripts/evidence.sh`: runs headless commands, saves `<check>.ppm` + `<check>.ref.ppm` + `<check>.txt` into `$(git rev-parse --git-dir)/openloop-evidence/` (one set per check; overwrite, never keep numbered copies), ratchets `evidence.min` (raise, never lower); paste real output in NOTES.md.
 - [ ] `evidence.min` + evidence ratchet per GOAL: Br8kout/Danm8ku frames non-blank and differ after scripted input; IBM logo/corax+/flags pass text confirmed; ratchet values set.
+- [ ] Strengthen weak checks: M2/M3/M5/M6 currently pass on "exit 0 + non-blank". Add a reference-compare or exact-value assertion per milestone — IBM logo: after 20 cycles, screen non-blank AND differs from blank; corax+/flags: pass text/checkmarks visible (compare against Timendus documented pass screens); Br8kout/Danm8ku: frame after scripted input differs from before AND paddle/ship pixels moved. Add a `CHECKS.md` note marking which checks remain weak.
 - [ ] Final conformance pass: `verify.sh` green (check/test/clippy), `cargo fmt --check`, fresh-clone build, `.gitignore` keeps build output out, no unsafe, no external emulation crates; quirks defaults documented in NOTES.md; `evidence.sh` green.
 
 ## Notes
