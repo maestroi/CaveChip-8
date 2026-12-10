@@ -15,7 +15,7 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [x] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
 - [x] `[devops]` crate versions 0.1.0 in both crates + GitHub Actions workflow (fmt/clippy/test/build).
 - [x] `[devops]` fresh-clone build check: build the workspace from a fresh clone in a temp dir (`cargo package`-style).
-- [ ] `[check]` Create `scripts/check_milestones.sh`: a standalone POSIX sh script that runs each M1–M7 headless command (`cargo build --workspace`, `chip8-cli --help` exit 0, `--frames N --screenshot` of roms/2-ibm-logo.ch8 non-blank, corax+/flags headless runs exit 0 + non-blank, Br8kout/Danm8ku headless runs), prints one `PASS <M>` / `FAIL <M>` line per milestone and exits 0 only if all pass; do not touch verify.sh (wiring is the next increment).
+- [x] `[check]` Create `scripts/check_milestones.sh`: a standalone POSIX sh script that runs each M1–M7 headless command (`cargo build --workspace`, `chip8-cli --help` exit 0, `--frames N --screenshot` of roms/2-ibm-logo.ch8 non-blank, corax+/flags headless runs exit 0 + non-blank, Br8kout/Danm8ku headless runs), prints one `PASS <M>` / `FAIL <M>` line per milestone and exits 0 only if all pass; do not touch verify.sh (wiring is the next increment).
 - [ ] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
 
 ## Group 1 — MVP: real core, headless screenshots (M2, M3)

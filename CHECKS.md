@@ -1,3 +1,4 @@
+- **milestones** (M1–M7, weak): `sh scripts/check_milestones.sh` — prints PASS/FAIL per milestone, exits 0 only if all pass; currently M1 PASS, M2–M7 FAIL (no draw opcodes yet; M4 TUI not implemented; M7 evidence.sh missing). Weak: exit 0 + non-blank, no reference compare.
 # CHECKS.md — CHIP-8 emulator
 
 No check passes yet: the workspace does not exist, so nothing can run (`verify.sh` fails by design).
