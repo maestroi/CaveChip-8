@@ -27,6 +27,9 @@ jobs:
       - name: verify.sh
         run: sh verify.sh
 
+      - name: Evidence
+        run: sh scripts/evidence.sh
+
       - name: Upload release binaries
         uses: actions/upload-artifact@v4
         with:
