@@ -13,3 +13,4 @@
 - **Games (headless, no input)**: `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/br8kout.ch8` and `... roms/danm8ku.ch8` — exit 0; br8kout 13/2048 px, danm8ku 540/2048 px. WEAK (no scripted input, no golden frame).
 
 FAILING (do not trust): ROM 3-corax+ and 5-quirks — exit 101, panic "not implemented: opcode not yet implemented" (lib.rs:200 and :82 respectively). Evidence script `scripts/evidence.sh` — missing, not runnable.
+- **F000 arms (FX29/FX33/FX1A)**: `cargo test -p chip8-core --test f000_arms` — exit 0 (3 tests; exact BCD values for FX29/FX33, FX1A no-panic). Red before fix: all 3 failed on unimplemented arm.

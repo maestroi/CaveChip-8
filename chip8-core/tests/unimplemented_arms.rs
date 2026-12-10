@@ -9,13 +9,6 @@ fn cpu_with_op(op: u16) -> Cpu {
 }
 
 #[test]
-fn fx1a_key_press_is_unimplemented_arm() {
-    let mut cpu = cpu_with_op(0xF01A);
-    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cpu.step()));
-    assert!(r.is_err(), "FX1A should hit the unimplemented arm");
-}
-
-#[test]
 fn unknown_opcode_hits_unimplemented_arm() {
     let mut cpu = cpu_with_op(0x0FFFu16);
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cpu.step()));

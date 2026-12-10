@@ -181,6 +181,23 @@ impl Cpu {
                     let pressed = self.keys.iter().position(|&k| k);
                     self.v[x] = pressed.unwrap_or(0) as u8;
                 }
+                0x001A => {
+                    // wait for key release (non-blocking headless: no-op)
+                }
+                0x0029 => {
+                    let val = self.v[x];
+                    let i = self.i as usize;
+                    self.memory[i] = val / 100;
+                    self.memory[i + 1] = (val / 10) % 10;
+                    self.memory[i + 2] = val % 10;
+                }
+                0x0033 => {
+                    let val = self.memory[self.i as usize];
+                    let i = self.i as usize;
+                    self.memory[i] = val / 100;
+                    self.memory[i + 1] = (val / 10) % 10;
+                    self.memory[i + 2] = val % 10;
+                }
                 0x0015 => self.delay = self.v[x],
                 0x0018 => self.sound = self.v[x],
                 0x001E => self.delay = self.delay.wrapping_add(self.v[x]),
