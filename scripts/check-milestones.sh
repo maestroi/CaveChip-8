@@ -112,7 +112,22 @@ PY
   else report M3 PASS "exit 0, 64x32, $gnonblank/2048 px, hash $ghash"; fi
 fi
 
+# --- M4: real-pty harness (paddle moves + Esc exit code) ---
+pty_rc=0
+pty_out1="$(python3 scripts/pty_tui_check.py target/debug/chip8-cli roms/br8kout.ch8 2>&1)"
+[ $? -ne 0 ] && pty_rc=1
+pty_out2="$(python3 scripts/pty_esc_check.py target/debug/chip8-cli roms/br8kout.ch8 2>&1)"
+[ $? -ne 0 ] && pty_rc=1
+pty_fail=0
+if [ "$pty_rc" -ne 0 ] || ! echo "$pty_out1" | grep -q 'PASS' || ! echo "$pty_out2" | grep -q 'PASS'; then
+  report M4 FAIL "pty harness failed: $pty_out1 | $pty_out2"
+  pty_fail=1
+else
+  echo "PASS M4-pty — $pty_out1 | $pty_out2"
+fi
+
 # --- M4: --tui smoke ---
+if [ "$pty_fail" = 0 ]; then
 m4_start=$(date +%s)
 m4_out="$TMP/m4.out"
 printf '\x1b' | cargo run --quiet --bin chip8-cli -- --tui --frames 200 roms/br8kout.ch8 >"$m4_out" 2>&1
@@ -126,6 +141,7 @@ elif [ "$m4_elapsed" -gt 20 ]; then
   report M4 FAIL "Esc exit took ${m4_elapsed}s (>20s)"
 else
   report M4 PASS "exit 0, half-block screen, Esc exit (${m4_elapsed}s)"
+fi
 fi
 
 if [ "$fail" -ne 0 ]; then
