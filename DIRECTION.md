@@ -1,3 +1,3 @@
-**Focus:** Nothing new — every ground-truth check passes (evidence.sh hash 0xc5ca8a7e88b3f661 + beep 18; goldens 7/7; check-milestones M1/M2/M3/M4-pty PASS; verify.sh OK). The only open item is the blocked M5 literal "evidence.sh runs from verify.sh" leg — leave unchecked; do not edit verify.sh.
-**Parked:** New features/polish (audio, new games, TUI rewrites) — nothing fails; do not start them.
-**Watch:** The recurring M5 literal-leg re-verify churn — the block is structural (verify.sh protected, no in-repo hook), not a task; keep it as the single open item and stop.
+**Focus:** Nothing new to build — all ground-truth checks pass today. The only remaining item is the blocked M5 literal "evidence.sh runs from verify.sh" leg (verify.sh is a protected file; no in-repo hook can surface evidence lines). Proof of the current state: `sh scripts/evidence.sh` (min 520, hash 0xc5ca8a7e88b3f661, beep 18) + `sh scripts/check-milestones.sh` (all PASS) + `cargo test --test goldens` (7/7).
+**Parked:** New features/polish (audio, new games, TUI rewrites) and any re-attempt of the blocked M5 literal leg — it cannot be closed in-session; re-verifying it adds churn, not evidence.
+**Watch:** The recurring M5 re-verify churn — the block is structural (protected verify.sh, no hook), not a task. Keep it as the single [!] line; do not add unchecked duplicates.
