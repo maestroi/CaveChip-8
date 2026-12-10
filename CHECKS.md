@@ -9,3 +9,4 @@ No ground-truth check passes yet — no emulator code exists (no Cargo.toml, no 
 
 When a check passes, replace its line with `- **name**: `command`` (exit 0).
 - **logo frame golden**: `cargo test -p chip8-core --test logo` (exit 0 = pass) — logo ROM renders a non-blank 64x32 frame whose hash matches the recorded golden (fails on blank/broken frame).
+- **arith/logic unit tests**: `cargo test -p chip8-core --test arith` (exit 0 = pass; 16 tests assert exact v[x]/VF/skip-PC behavior for OR/AND/XOR/ADD/SUB/shifts/equality-skip; fails on a deliberately wrong OR arm).
