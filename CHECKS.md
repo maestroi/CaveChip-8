@@ -22,3 +22,5 @@ FAILING (do not trust): 5-quirks previously exited 101 (now fixed); evidence scr
 - **quirks config (shift/vf-reset/wrap-clip) + quirks ROM path**: `cargo test -p chip8-cli --test quirks` — exit 0 (5 core quirk tests + CLI quirks ROM: exit 0, P6 64x32, >100 px non-blank with --quirks test-suite; red pre-fix: CLI exited 2 usage).
 
 - **Weak checks (2026-12-10)**: ROM 1/2/4/6 pass only non-blank (no golden-frame hash); ROM 5-quirks default-quirks run is 142px non-blank — only meaningful with `--quirks test-suite` (954px); 7-beep is blank-by-design (assert sound_max=18); games br8kout/danm8ku are non-blank-only with no scripted input. evidence.sh missing. Strengthening increments queued in PLAN.md (goldens + evidence) — do not trust non-blank as pass.
+
+- **evidence.sh (M5a)**: `sh scripts/evidence.sh` — exit 0; writes frame.ppm + evidence.txt (logo nonblank=520, beep sound_max=18 blank=true) to git-dir/openloop-evidence/; ratchets evidence.min (never lowers); red-checked (min=999 → exit 1). verify.sh does NOT run it (protected file, not wired — see NOTES.md).
