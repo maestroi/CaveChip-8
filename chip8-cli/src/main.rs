@@ -2,8 +2,20 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
+fn parse_key(s: &str) -> Option<u8> {
+    let s = s.to_ascii_uppercase();
+    if s.len() == 1 {
+        if let Some(d) = s.chars().next().and_then(|c| c.to_digit(16)) {
+            return Some(d as u8);
+        }
+        let idx = "1234QWERASDFZXCV".find(s.as_str());
+        return idx.map(|i| i as u8);
+    }
+    None
+}
+
 fn usage() -> ! {
-    eprintln!("usage: chip8-cli --frames N --screenshot out.ppm [--quirks test-suite] <rom>");
+    eprintln!("usage: chip8-cli --frames N --screenshot out.ppm [--quirks test-suite] [--input keys.txt] <rom>");
     std::process::exit(2);
 }
 
@@ -13,6 +25,7 @@ fn main() -> ExitCode {
     let mut screenshot: Option<String> = None;
     let mut rom: Option<String> = None;
     let mut quirks: Option<String> = None;
+    let mut input: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -27,6 +40,10 @@ fn main() -> ExitCode {
             "--quirks" => {
                 i += 1;
                 quirks = args.get(i).cloned();
+            }
+            "--input" => {
+                i += 1;
+                input = args.get(i).cloned();
             }
             s if !s.starts_with("--") => {
                 rom = Some(s.to_string());
@@ -58,8 +75,50 @@ fn main() -> ExitCode {
         }
         None => {}
     }
+    let mut events: Vec<(usize, u8, bool)> = Vec::new();
+    if let Some(path) = &input {
+        let text = fs::read_to_string(path).unwrap_or_else(|e| {
+            eprintln!("input: {e}");
+            std::process::exit(2)
+        });
+        for (ln, raw) in text.lines().enumerate() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let parts: Vec<&str> = line.split_whitespace().collect();
+            if parts.len() != 3 {
+                eprintln!("input:{}: expected '<frame> <key> <down|up>'", ln + 1);
+                std::process::exit(2);
+            }
+            let frame: usize = parts[0].parse().unwrap_or_else(|_| {
+                eprintln!("input:{}: bad frame '{}'", ln + 1, parts[0]);
+                std::process::exit(2)
+            });
+            let key = parse_key(parts[1]).unwrap_or_else(|| {
+                eprintln!("input:{}: bad key '{}'", ln + 1, parts[1]);
+                std::process::exit(2)
+            });
+            let down = match parts[2] {
+                "down" | "press" | "on" => true,
+                "up" | "release" | "off" => false,
+                other => {
+                    eprintln!("input:{}: bad action '{}'", ln + 1, other);
+                    std::process::exit(2)
+                }
+            };
+            events.push((frame, key, down));
+        }
+        events.sort_by_key(|&(f, _, _)| f);
+    }
+
     let mut max_sound = 0u8;
-    for _ in 0..frames {
+    for frame in 0..frames {
+        for &(f, k, down) in &events {
+            if f == frame {
+                cpu.keys[k as usize] = down;
+            }
+        }
         cpu.run_frame(500);
         if cpu.sound > max_sound {
             max_sound = cpu.sound;
