@@ -1,0 +1,6 @@
+[workspace]
+members = ["chip8-core", "chip8-cli"]
+resolver = "2"
+
+[profile.release]
+lto = true
