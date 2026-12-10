@@ -9,6 +9,8 @@ Goal: `chip8-core` lib + `chip8-cli` bin that plays Br8kout and Danm8ku in a
 terminal, with headless screenshot/input checks. Quirks configurable; defaults
 chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 
+- [ ] Wire the real core into the headless runner so the IBM logo ROM actually draws: chip8-core/src/lib.rs `step()` implements the display opcode (0xDxxx) plus the arithmetic/jump/skip opcodes; chip8-cli's headless loop (chip8-cli/src/main.rs) already drives it. Must then run: `cargo build --workspace && ./target/debug/chip8-cli --frames 20 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` — exits 0 and writes a non-blank 64x32 PPM showing the IBM logo (M2).
+
 ## Group 0 — Walking skeleton (M1: workspace builds, --help prints)
 - [x] `chip8-core` skeleton: `Chip8::new(rom, cfg)` loads ROM, `step()` executes a minimal opcode set (e.g. 0x00E0 clear, 0x00EE return), `screen()` returns 64x32 buffer, key press/release latches; unit test: load ROM, step, screen clears.
 - [x] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
