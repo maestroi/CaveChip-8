@@ -13,7 +13,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 
 - [x] Wire the real ROM end-to-end (top of plan): no emulator exists yet, so the ROM cannot run. Build `chip8-core/` + `chip8-cli/` (files: `chip8-core/src/lib.rs`, `chip8-cli/src/main.rs`) so the command `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/logo.ppm roms/1-chip8-logo.ch8` runs headless and exits 0 with a non-blank frame. Do NOT start UX/TUI/CI work before this.
 - [x] M1: cargo workspace scaffold — `Cargo.toml` (workspace), `chip8-core/` lib skeleton (registers/memory/stack types + `Cpu::step` stub), `chip8-cli` skeleton (`--frames/--screenshot` arg parsing stub). `cargo build` succeeds.
-- [ ] M1: core types + opcode dispatch skeleton — full CHIP-8 opcode table wired to `unimplemented!()` arms; `cargo test` passes (trivial unit test on construction).
+- [x] M1: core types + opcode dispatch skeleton — full CHIP-8 opcode table wired to `unimplemented!()` arms; `cargo test` passes (trivial unit test on construction).
 - [ ] M1: `chip8-cli` `--frames N --screenshot out.ppm` — headless run writes PPM, exits 0 (blank frame is fine at this stage).
 - [ ] M2: arithmetic/logic opcodes (ADD, SUB, AND, OR, XOR, shifts, equality) + unit tests (one failing test per opcode, then fixed).
 - [ ] M2: jump opcodes (JP, JMP-with-offset) + unit tests.

@@ -79,7 +79,7 @@ impl Cpu {
                     self.sp = self.sp.saturating_sub(1);
                     self.pc = self.stack[self.sp];
                 }
-                _ => {}
+                _ => unimplemented!("opcode not yet implemented"),
             },
             0x1000 => self.pc = nnn,
             0x2000 => {
@@ -140,7 +140,7 @@ impl Cpu {
                         self.v[0xF] = 0;
                     }
                 }
-                _ => {}
+                _ => unimplemented!("opcode not yet implemented"),
             },
             0x9000 => {
                 if self.v[x] != self.v[y] {
@@ -166,7 +166,7 @@ impl Cpu {
                 0x00A1 if !self.keys[self.v[x] as usize % 16] => {
                     self.pc = self.pc.wrapping_add(2);
                 }
-                _ => {}
+                _ => unimplemented!("opcode not yet implemented"),
             },
             0xF000 => match op & 0x00FF {
                 0x0007 => self.v[x] = self.delay,
@@ -179,9 +179,9 @@ impl Cpu {
                 0x0018 => self.sound = self.v[x],
                 0x001E => self.delay = self.delay.wrapping_add(self.v[x]),
                 0x001F => self.sound = self.sound.wrapping_add(self.v[x]),
-                _ => {}
+                _ => unimplemented!("opcode not yet implemented"),
             },
-            _ => {}
+            _ => unimplemented!("opcode not yet implemented"),
         }
     }
 
