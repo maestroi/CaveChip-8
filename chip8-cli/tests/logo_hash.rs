@@ -1,7 +1,7 @@
 use std::process::Command;
 
 #[test]
-fn evidence_asserts_exact_logo_hash() {
+fn logo_hash_asserts_exact_hash() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let out = Command::new("sh")
         .arg("scripts/evidence.sh")
