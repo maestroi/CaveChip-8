@@ -5,6 +5,8 @@
 pub struct Config {
     /// When true, 0xDxxx clips sprites at the screen edge instead of wrapping.
     pub clip_display: bool,
+    /// When true, 0xF055/0xF065 increment I by X+1 (legacy COSMAC VIP behavior).
+    pub load_store_incr: bool,
 }
 
 /// One of 16 CHIP-8 keys (nibble 0..=15).
@@ -82,6 +84,8 @@ pub struct Chip8 {
     sp: u8,
     screen: [u8; 64 * 32],
     keys: [bool; 16],
+    delay_timer: u8,
+    sound_timer: u8,
     _cfg: Config,
     rng: u32,
 }
@@ -106,6 +110,8 @@ impl Chip8 {
             sp: 0,
             screen: [0; 64 * 32],
             keys: [false; 16],
+            delay_timer: 0,
+            sound_timer: 0,
             _cfg: cfg,
             rng: rom.iter().fold(0x9E3779B9u32, |a, &b| {
                 a.wrapping_mul(0x01000193).wrapping_add(b as u32)
@@ -252,6 +258,40 @@ impl Chip8 {
                 }
                 self.pc = imm12;
             }
+            o if o & 0xF000 == 0xF000 => {
+                // 0xF0xx: F0xx with low nibble in {0,7,15,18,55,65}
+                match o & 0x00FF {
+                    0x07 => {
+                        self.v[x as usize] = self.delay_timer;
+                        self.pc = addr;
+                    }
+                    0x15 => {
+                        self.delay_timer = self.v[x as usize];
+                        self.pc = addr;
+                    }
+                    0x55 => {
+                        for i in 0..=x {
+                            self.memory[(self.i + i as u16) as usize] = self.v[i as usize];
+                        }
+                        if self._cfg.load_store_incr {
+                            self.i += x as u16 + 1;
+                        }
+                        self.pc = addr;
+                    }
+                    0x65 => {
+                        for i in 0..=x {
+                            self.v[i as usize] = self.memory[(self.i + i as u16) as usize];
+                        }
+                        if self._cfg.load_store_incr {
+                            self.i += x as u16 + 1;
+                        }
+                        self.pc = addr;
+                    }
+                    _ => {
+                        self.pc = addr;
+                    }
+                }
+            }
             0x00EE if self.sp > 0 => {
                 self.sp -= 1;
                 self.pc = self.stack[self.sp as usize];
@@ -270,6 +310,37 @@ impl Chip8 {
         s ^= s << 5;
         self.rng = s;
         (s >> 24) as u8
+    }
+
+    /// Delay timer value.
+    pub fn delay_timer(&self) -> u8 {
+        self.delay_timer
+    }
+
+    /// Sound timer value.
+    pub fn sound_timer(&self) -> u8 {
+        self.sound_timer
+    }
+
+    /// Index register value.
+    pub fn i(&self) -> u16 {
+        self.i
+    }
+
+    /// Memory byte at address.
+    pub fn mem(&self, addr: u16) -> u8 {
+        self.memory[addr as usize]
+    }
+
+    /// Decrement timers at 60 Hz.
+    pub fn tick_timers(&mut self, dt: std::time::Duration) {
+        let ticks = (dt.as_nanos() * 60 + 500_000_000) / 1_000_000_000;
+        if ticks == 0 {
+            return;
+        }
+        let ticks = ticks.min(u8::MAX as u128) as u8;
+        self.delay_timer = self.delay_timer.saturating_sub(ticks);
+        self.sound_timer = self.sound_timer.saturating_sub(ticks);
     }
 
     /// Register x value.

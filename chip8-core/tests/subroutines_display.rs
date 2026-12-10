@@ -37,7 +37,7 @@ fn display_clips_at_right_edge_when_clip_enabled() {
     // clip: pixels at x=62,63 drawn; x=64,65 (wrap would draw 0,1) clipped away
     let mut rom = build_rom(&[0x603E, 0x6100, 0xA208, 0xD011]);
     rom.extend_from_slice(&[0xF0]);
-    let mut chip = Chip8::new(&rom, Config { clip_display: true }).unwrap();
+    let mut chip = Chip8::new(&rom, Config { clip_display: true, ..Default::default() }).unwrap();
     for _ in 0..4 {
         chip.step();
     }
@@ -69,7 +69,7 @@ fn display_clips_at_bottom_edge_when_clip_enabled() {
     // V0=0, V1=31, 2-row sprite 0xFF,0xFF at 0x208: row 1 at y=32 clipped
     let mut rom = build_rom(&[0x6000, 0x611F, 0xA208, 0xD012]);
     rom.extend_from_slice(&[0xFF, 0xFF]);
-    let mut chip = Chip8::new(&rom, Config { clip_display: true }).unwrap();
+    let mut chip = Chip8::new(&rom, Config { clip_display: true, ..Default::default() }).unwrap();
     for _ in 0..4 {
         chip.step();
     }

@@ -25,7 +25,7 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [x] `chip8-core`: logic opcodes 0x8000–0x8005 — 0x8000 (set), 0x8001 (or), 0x8002 (and), 0x8003 (xor), 0x8004 (add, vF reset + wrap quirk), 0x8005 (sub, vF reset + wrap quirk); unit tests.
 - [x] `chip8-core`: shift/sub-borrow opcodes 0x8xxx — 0x8006 (shr, vF reset + wrap/clip quirk), 0x8007 (sub, vF reset + borrow quirk), 0x800E (shl, vF reset + wrap/clip quirk); unit tests.
 - [x] `chip8-core`: subroutines + display — 0x00EE (return), 0xDxxx (display, wrap/clip quirk); unit tests.
-- [ ] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
+- [x] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
 - [ ] `chip8-core`: key/sound opcodes — 0xE0xx (skip if key pressed), 0xF018 (sound = V[x]), 0xF01E (key press -> V[x]), 0xF01F (rand -> V[x]); unit tests.
 - [ ] Headless screenshot pipeline: `chip8-cli --frames N --screenshot out.ppm roms/2-ibm-logo.ch8` exits 0, writes a non-blank PPM showing the IBM logo (compare by eye).
 - [ ] corax+ and flags: headless run exits 0, frame non-blank, shows the documented pass screen (corax+: OK-style pass text; flags: pass display). Fix any core bug the ROMs expose.
