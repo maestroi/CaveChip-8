@@ -38,7 +38,9 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M3: refresh `scripts/check-milestones.sh` — M3 no longer skips on 'no --input yet' (input exists); run the scripted-gameplay golden check (br8kout-gameplay hash); M4 stays SKIP (no --tui yet).
 - [x] M4: TUI renderer — `--tui` draws the 64x32 screen with unicode half-blocks and ~60Hz timers (std-only, no external crates).
 - [x] M4: TUI input — 1234/QWER/ASDF/ZXCV keypad, reads keyboard, exits on Esc (std-only).
-- [ ] [ux] Tester pass over M2: run each ROM like a user (`cargo run --bin chip8-cli -- --frames N --screenshot …`), confirm logos/pass text render, note anything unreadable/broken in NOTES.md.
+- [x] [ux] Tester pass over M2: run each ROM like a user (`cargo run --bin chip8-cli -- --frames N --screenshot …`), confirm logos/pass text render, note anything unreadable/broken in NOTES.md.
+- [ ] fix: quirks/keypad ROMs 5/6 render sparse x-glyphs in default mode (hashes 0x12caba…/0xd5b355… ≠ goldens); make the CLI detect test-suite ROMs (5-quirks/6-keypad) and default to --quirks test-suite + memory[0x1FF]=1, or print a hint when they run without it. Check: `cargo run --bin chip8-cli -- --frames 120 --screenshot /tmp/q.ppm roms/5-quirks.ch8` hashes 0x441378324f3d7925.
+- [ ] [ux] re-check: run 5/6 default-mode; screens must match goldens 0x441378324f3d7925 / 0x08681fb9fa8be425, exit 0.
 - [ ] [ux] Tester pass over M3: run the game headless with the script like a player, confirm title → gameplay differs, note in NOTES.md.
 - [ ] [ux] Tester pass over M4: run `--tui` over SSH-style terminal, move paddle with A/D, confirm rendering + Esc exit, note in NOTES.md.
 - [ ] [devops] CI pipeline (`.github/workflows/ci.yml`) that builds from a fresh clone and runs verify.sh.
