@@ -9,8 +9,6 @@ Goal: `chip8-core` lib + `chip8-cli` bin that plays Br8kout and Danm8ku in a
 terminal, with headless screenshot/input checks. Quirks configurable; defaults
 chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 
-- [ ] Wire the real core into the headless runner so the IBM logo ROM actually draws: chip8-core/src/lib.rs `step()` implements the display opcode (0xDxxx) plus the arithmetic/jump/skip opcodes; chip8-cli's headless loop (chip8-cli/src/main.rs) already drives it. Must then run: `cargo build --workspace && ./target/debug/chip8-cli --frames 20 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` — exits 0 and writes a non-blank 64x32 PPM showing the IBM logo (M2).
-
 ## Group 0 — Walking skeleton (M1: workspace builds, --help prints)
 - [x] `chip8-core` skeleton: `Chip8::new(rom, cfg)` loads ROM, `step()` executes a minimal opcode set (e.g. 0x00E0 clear, 0x00EE return), `screen()` returns 64x32 buffer, key press/release latches; unit test: load ROM, step, screen clears.
 - [x] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
@@ -20,8 +18,10 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [ ] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
 
 ## Group 1 — MVP: real core, headless screenshots (M2, M3)
-- [ ] `chip8-core`: arithmetic/immediate/skip/jump/rand opcodes — 0x3xxx (skip if V==imm), 0x4xxx (skip if V==imm), 0x5xxx (skip if V==V), 0x6xxx (set imm), 0x7xxx (add imm), 0x9xxx (skip if V!=V), 0xA000 (set I), 0xB000 (jump to I+V[x], jump-with-offset quirk), 0xC000 (rand & imm); unit tests for the core opcodes.
-- [ ] `chip8-core`: logic/shift opcodes 0x8xxx (set/or/and/xor/add/sub/shr/sub/shl) with shift + vF-reset + wrap/clip quirks; unit tests.
+- [ ] `chip8-core`: immediate/skip opcodes — 0x3xxx (skip if V==imm), 0x4xxx (skip if V!=imm), 0x5xxx (skip if V==V), 0x6xxx (set imm), 0x7xxx (add imm), 0x9xxx (skip if V!=V); unit tests for the core opcodes.
+- [ ] `chip8-core`: set-I / jump / rand opcodes — 0xA000 (set I), 0xB000 (jump to I+V[x], jump-with-offset quirk), 0xC000 (rand & imm); unit tests.
+- [ ] `chip8-core`: logic opcodes 0x8000–0x8005 — 0x8000 (set), 0x8001 (or), 0x8002 (and), 0x8003 (xor), 0x8004 (add, vF reset + wrap quirk), 0x8005 (sub, vF reset + wrap quirk); unit tests.
+- [ ] `chip8-core`: shift/sub-borrow opcodes 0x8xxx — 0x8006 (shr, vF reset + wrap/clip quirk), 0x8007 (sub, vF reset + borrow quirk), 0x800E (shl, vF reset + wrap/clip quirk); unit tests.
 - [ ] `chip8-core`: subroutines + display — 0x00EE (return), 0xDxxx (display, wrap/clip quirk); unit tests.
 - [ ] `chip8-core`: memory + timers — 0xF055/0xF065 (store/load, load/store-increment quirk), 0xF007/0xF015 (delay timer), `tick_timers` at 60 Hz; unit tests.
 - [ ] `chip8-core`: key/sound opcodes — 0xE0xx (skip if key pressed), 0xF018 (sound = V[x]), 0xF01E (key press -> V[x]), 0xF01F (rand -> V[x]); unit tests.
@@ -30,16 +30,19 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 - [ ] `[ux]` UX pass (tester runs like a user): run IBM logo/corax+/flags headless, eyeball the frames, report in NOTES.md (what looks right/wrong).
 
 ## Group 2 — Games play in the terminal (M4, M5, M6)
-- [ ] `chip8-cli` TUI: terminal raw mode, 64x32 screen rendered as unicode half-blocks, key input (A/D and Danm8ku keys), Esc exits cleanly and restores the terminal, ~60 Hz tick, no GUI window.
+- [ ] `chip8-cli` TUI: terminal raw mode, 64x32 screen rendered as unicode half-blocks, ~60 Hz tick, Esc exits cleanly and restores the terminal; no GUI window.
+- [ ] `chip8-cli` TUI: key input (A/D and Danm8ku keys) mapped to chip8-core key latches.
 - [ ] Br8kout title/attract screen: `chip8-cli --tui roms/br8kout.ch8` draws the breakout layout (paddle near bottom, ball, brick rows, score).
 - [ ] Br8kout scripted input: `--frames N --screenshot after.ppm --input keys.txt roms/br8kout.ch8` (keys.txt: "frame key press|release"); frame after A/D press differs from before and the paddle row pixels moved (compare paddle row).
-- [ ] Danm8ku: `--tui` shows its title; a key press starts the game; player ship moves and fires; headless screenshot after scripted input differs from before.
+- [ ] Danm8ku: `--tui` shows its title; a key press starts the game; player ship moves and fires.
+- [ ] Danm8ku: headless screenshot after scripted input differs from before.
 - [ ] `[ux]` UX pass: tester plays Br8kout and Danm8ku in the TUI like a user, reports in NOTES.md (does it play? what breaks?).
 
 ## Group 3 — Evidence ratchet and conformance (M7)
 - [ ] `scripts/evidence.sh`: runs headless commands, saves `<check>.ppm` + `<check>.ref.ppm` + `<check>.txt` into `$(git rev-parse --git-dir)/openloop-evidence/` (one set per check; overwrite, never keep numbered copies), ratchets `evidence.min` (raise, never lower); paste real output in NOTES.md.
 - [ ] `evidence.min` + evidence ratchet per GOAL: Br8kout/Danm8ku frames non-blank and differ after scripted input; IBM logo/corax+/flags pass text confirmed; ratchet values set.
-- [ ] Strengthen weak checks: M2/M3/M5/M6 currently pass on "exit 0 + non-blank". Add a reference-compare or exact-value assertion per milestone — IBM logo: after 20 cycles, screen non-blank AND differs from blank; corax+/flags: pass text/checkmarks visible (compare against Timendus documented pass screens); Br8kout/Danm8ku: frame after scripted input differs from before AND paddle/ship pixels moved. Add a `CHECKS.md` note marking which checks remain weak.
+- [ ] Strengthen weak checks — M2/M3: IBM logo after 20 cycles, screen non-blank AND differs from blank; corax+/flags: pass text/checkmarks visible (compare against Timendus documented pass screens); add a `CHECKS.md` note marking which checks remain weak.
+- [ ] Strengthen weak checks — M5/M6: Br8kout/Danm8ku frames after scripted input differ from before AND paddle/ship pixels moved; add a `CHECKS.md` note marking which checks remain weak.
 - [ ] Final conformance pass: `verify.sh` green (check/test/clippy), `cargo fmt --check`, fresh-clone build, `.gitignore` keeps build output out, no unsafe, no external emulation crates; quirks defaults documented in NOTES.md; `evidence.sh` green.
 
 ## Notes
