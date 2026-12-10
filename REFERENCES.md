@@ -1,4 +1,4 @@
-- https://github.com/Timendus/chip8-test-suite — primary source/docs for the 1–7 test ROMs (GPL-3.0), incl. expected pass screens.
-- https://github.com/JohnEarnest/chip8Archive — source of the br8kout / danm8ku game ROMs (CC0).
-- https://en.wikipedia.org/wiki/CHIP-8 — overview of the CHIP-8 instruction set and 64x32 display (primary-adjacent reference).
-- https://en.wikipedia.org/wiki/Timendus — attribution/context for the Timendus test suite.
+- https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/README.md — `README.md`, the Timendus test-suite reference: per-test opcode/expectation docs and the quirks-test platform/0x1FF forcing notes (raw text; verified reachable).
+- https://github.com/Timendus/chip8-test-suite — primary source for the 1-7 test ROMs (GPL-3.0) incl. the quirks-test quirk definitions.
+- https://github.com/JohnEarnest/chip8Archive — primary source for the game ROMs (CC0): br8kout.ch8, danm8ku.ch8; `programs.json`/`authors.json` metadata + licensing.
+- https://en.wikipedia.org/wiki/CHIP-8 — overview of the CHIP-8 instruction set and 64x32 display (primary-adjacent).
