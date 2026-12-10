@@ -283,6 +283,10 @@ impl Chip8 {
                         self.sound_timer = self.v[x as usize];
                         self.pc = addr;
                     }
+                    0x1E => {
+                        self.i += self.v[x as usize] as u16;
+                        self.pc = addr;
+                    }
                     0x55 => {
                         for i in 0..=x {
                             self.memory[(self.i + i as u16) as usize] = self.v[i as usize];
