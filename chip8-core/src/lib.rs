@@ -183,6 +183,18 @@ impl Cpu {
                 0x0018 => self.sound = self.v[x],
                 0x001E => self.delay = self.delay.wrapping_add(self.v[x]),
                 0x001F => self.sound = self.sound.wrapping_add(self.v[x]),
+                0x0055 => {
+                    self.memory[self.i as usize] = self.v[x];
+                    if self.quirks.load_store_increment {
+                        self.i = self.i.wrapping_add(1);
+                    }
+                }
+                0x0065 => {
+                    self.v[x] = self.memory[self.i as usize];
+                    if self.quirks.load_store_increment {
+                        self.i = self.i.wrapping_add(1);
+                    }
+                }
                 _ => unimplemented!("opcode not yet implemented"),
             },
             _ => unimplemented!("opcode not yet implemented"),
