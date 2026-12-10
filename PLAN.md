@@ -12,7 +12,7 @@ chosen so the games play. Evidence rule: real command output pasted in NOTES.md.
 ## Group 0 — Walking skeleton (M1: workspace builds, --help prints)
 - [x] `[devops]` Workspace skeleton: root `Cargo.toml`, `chip8-core` (lib) and `chip8-cli` (bin) crates; `cargo build` succeeds; `chip8-cli --help` prints usage. (M1)
 - [x] `chip8-core` skeleton: `Chip8::new(rom, cfg)` loads ROM, `step()` executes a minimal opcode set (e.g. 0x00E0 clear, 0x00EE return), `screen()` returns 64x32 buffer, key press/release latches; unit test: load ROM, step, screen clears.
-- [ ] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
+- [x] `chip8-cli` skeleton: arg parser (`--tui`, `--frames N --screenshot out.ppm [--input keys.txt]`, `--help`), headless frame loop, 1-bit PPM writer; headless run of any ROM exits 0 and writes a 64x32 PPM (possibly blank).
 - [ ] `[devops]` crate versions 0.1.0 in both crates + GitHub Actions workflow (fmt/clippy/test/build).
 - [ ] `[devops]` fresh-clone build check: build the workspace from a fresh clone in a temp dir (`cargo package`-style).
 - [ ] `[check]` scripts/check_milestones.sh: runs each M1–M7 headless command (workspace build, `--help`, IBM logo non-blank frame, corax+/flags pass text, Br8kout/Danm8ku frames) and prints PASS/FAIL per milestone; wire it into `verify.sh`.
