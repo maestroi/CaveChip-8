@@ -317,22 +317,36 @@ impl Cpu {
     /// Render the 64x32 screen as 64x16 unicode half-block cells (std-only).
     /// Top pixel -> ▀/█, bottom -> ▄/█; both off -> blank cell.
     /// TUI key-drain: hold-on-press; a direction key releases the opposite one. Returns true if the byte is Esc.
-    /// 'R'/'A' -> keys[7] (left), 'S'/'D' -> keys[9] (right); other bytes ignored.
+    /// Standard layout: 1-4 -> 0-3, Q-W-E-R -> 4-7, A-S-D-F -> 8-11, Z-X-C-V -> 12-15; Esc -> true.
     pub fn handle_tui_byte(&mut self, b: u8) -> bool {
         if b == 0x1b {
             return true;
         }
         let up = b.to_ascii_uppercase();
-        match up {
-            b'R' | b'A' => {
-                self.keys[7] = true;
-                self.keys[9] = false;
-            }
-            b'S' | b'D' => {
-                self.keys[9] = true;
-                self.keys[7] = false;
-            }
-            _ => {}
+        let key = match up {
+            b'1' => 0,
+            b'2' => 1,
+            b'3' => 2,
+            b'4' => 3,
+            b'Q' => 4,
+            b'W' => 5,
+            b'E' => 6,
+            b'R' => 7,
+            b'A' => 8,
+            b'S' => 9,
+            b'D' => 10,
+            b'F' => 11,
+            b'Z' => 12,
+            b'X' => 13,
+            b'C' => 14,
+            b'V' => 15,
+            _ => return false,
+        };
+        self.keys[key] = true;
+        if key == 7 {
+            self.keys[9] = false;
+        } else if key == 9 {
+            self.keys[7] = false;
         }
         false
     }

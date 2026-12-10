@@ -2,25 +2,17 @@
 use chip8_core::Cpu;
 
 #[test]
-fn r_and_a_hold_left() {
+fn r_holds_left() {
     let mut cpu = Cpu::new();
     assert!(!cpu.handle_tui_byte(b'R'));
-    assert!(cpu.keys[7]);
-    assert!(!cpu.keys[9]);
-    let mut cpu = Cpu::new();
-    assert!(!cpu.handle_tui_byte(b'A'));
     assert!(cpu.keys[7]);
     assert!(!cpu.keys[9]);
 }
 
 #[test]
-fn s_and_d_hold_right() {
+fn s_holds_right() {
     let mut cpu = Cpu::new();
     assert!(!cpu.handle_tui_byte(b'S'));
-    assert!(cpu.keys[9]);
-    assert!(!cpu.keys[7]);
-    let mut cpu = Cpu::new();
-    assert!(!cpu.handle_tui_byte(b'D'));
     assert!(cpu.keys[9]);
     assert!(!cpu.keys[7]);
 }
@@ -39,9 +31,9 @@ fn hold_on_press_not_toggle() {
 #[test]
 fn other_bytes_ignored() {
     let mut cpu = Cpu::new();
-    cpu.handle_tui_byte(b'X');
-    cpu.handle_tui_byte(b'1');
     cpu.handle_tui_byte(b' ');
+    cpu.handle_tui_byte(b'\\');
+    cpu.handle_tui_byte(0x03);
     assert!(cpu.keys.iter().all(|&k| !k));
 }
 
