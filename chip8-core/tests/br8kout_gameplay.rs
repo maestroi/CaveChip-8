@@ -42,8 +42,8 @@ fn gameplay_frame_differs_and_wall_floor() {
     let n = nonblank(&cpu.screen);
     assert!(cpu.non_blank(), "gameplay frame must be non-blank");
     assert!(
-        n >= 13,
-        "gameplay wall px floor must not shrink: {n} < 13 (13/2048 today)"
+        n >= 295,
+        "gameplay wall px floor must not shrink: {n} < 295 (295/2048 measured @200f)"
     );
     let mut h: u64 = 0xcbf29ce484222325;
     for &b in cpu.screen.iter() {
