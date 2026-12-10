@@ -1,0 +1,2 @@
+- Workspace skeleton: root Cargo.toml + chip8-core lib + chip8-cli bin. `cargo build`/`cargo test`/`cargo clippy` green; `chip8-cli --help` prints usage. Test: chip8-cli/tests/help.rs (failed red before impl: empty stdout).
+- `.gitignore` was missing `target/` despite TOOLS.md claiming otherwise; added it.
