@@ -1,3 +1,3 @@
-**Focus:** All ground-truth checks pass — evidence.sh (520/18, hash 0xc5ca8a7e88b3f661), goldens 7/7, check-milestones all PASS (M1/M2/M3/M4-pty), verify.sh green. The only open leg is the blocked M5 literal "evidence.sh runs from verify.sh" — keep it honest; do NOT edit verify.sh.
-**Parked:** Do not start new polish/feature work; do not re-run passing checks. No legal wiring of evidence.sh into verify.sh exists (verify.sh is protected) — CI runs it instead.
-**Watch:** Repeated identical "M5 residual re-verify" increments with zero progress — the block is structural, not a task to churn on; keep it as the single open item and stop.
+**Focus:** No new work — all ground-truth checks pass (evidence.sh hash 0xc5ca8a7e88b3f661 + beep sound_max=18, goldens 7/7, check-milestones M1/M2/M3/M4-pty PASS, verify.sh OK). Only open item: the blocked M5 literal "evidence.sh runs from verify.sh" — verify.sh is protected; leave unchecked, do not edit it.
+**Parked:** New features/polish — nothing is failing; do not start audio, new games, or TUI rewrites.
+**Watch:** Repeated "M5 residual re-verify" increments with zero progress — the block is structural (protected file), not a task to churn on; keep it as the single open item and stop.
