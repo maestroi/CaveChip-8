@@ -1,7 +1,7 @@
 # LESSONS.md — cavechip-8 playbook (history in NOTES.md; verify with ./verify.sh)
 
 ## Where things live
-- Workspace (Cargo.toml): chip8-core (lib) + chip8-cli (bin), std-only, no external crates. `verify.sh` = fmt + clippy(-D warnings) + build + test -> "verify: OK". verify.sh is PROTECTED — never edit it (session aborts).
+- Workspace (Cargo.toml): chip8-core (lib, std-only) + chip8-cli (bin). `sh verify.sh` -> "verify: OK" (fmt + clippy -D warnings + build + test). verify.sh is PROTECTED — never edit it (session aborts).
 - chip8-core/src/lib.rs: `Quirks` { shift_reset_vf, shift_v_x_only, vf_reset_on_logic, load_store_increment, jump_with_offset, wrap_clip }; Default = all-off + wrap_clip=true (clip); `Quirks::test_suite()` = all-off + wrap_clip=false (wrap). `Cpu`: memory[4096]@0x200, v[16], i, pc, stack/sp, delay/sound, screen[2048], keys[16], halted. `step()` dispatches on op & 0xF000; unhandled arms = `unimplemented!()`. Also: run_frame, tick_timers (floor 0), draw (clip default; wrap via %64/32 when off), render_half_blocks, handle_tui_byte, load_rom, non_blank.
 - chip8-cli/src/main.rs: args `--tui [--frames N] [--screenshot out.ppm] [--quirks test-suite] [--input keys.txt] <rom>`; headless needs frames+screenshot+rom; prints `sound_max=N blank=true|false`; blank frame still exits 0. Auto test-suite quirks + memory[0x1FF]=1 when rom stem starts with 5-quirks/6-keypad (explicit --quirks wins; unknown exit 2). --input lines `<frame> <key> <down|up>` (key 0-f or 1234QWERASDFZXCV; bad line exit 2). TUI: stty raw/sane (unix pty only; pipe stdin prints stty noise, behavior unchanged), ~16ms/frame.
 - scripts/evidence.sh: logo+beep headless -> git-dir/openloop-evidence/{frame.ppm,beep.ppm,evidence.txt}; exact FNV-1a hash gate (0xc5ca8a7e88b3f661) BEFORE the evidence.min ratchet (raise only; min=520); beep sound_max=18 + blank. NOT wired into verify.sh (protected); CI runs it (.github/workflows/ci.yml lines 30-31).
@@ -37,7 +37,7 @@
 - br8kout title/gameplay wall ratchets (floor 13px) are stale — measured 295/2048 after VF fix; raise to 295 only when the wall is confirmed (title/gameplay exact hashes pending; no reference image exists).
 - evidence.sh is NOT wired into verify.sh — never edit verify.sh or add a build.rs/test hook to force it (build.rs deadlocks on the target-dir lock; tests' stdout is suppressed; precomputed evidence is fake); M5 literal "runs from verify.sh" leg left unchecked, recorded in PLAN.md; CI runs evidence.sh instead.
 - TUI key hold is hold-on-press (no key-up) — paddle games need scripted --input for true hold; don't hack.
-- pty harnesses are flaky under parallel load (1s paddle-move deadline vs ~0.77s typical) — PLAN.md pending: generous deadline or retry; keep PASS-line format; do NOT loosen the paddle-column asserts (a reviewer rejected that).
+- pty harnesses are flaky under parallel load (1s paddle-move deadline vs ~0.77s typical) — keep the 1s deadline + exact paddle-column asserts (a reviewer rejected loosening); keep the PASS-line format; do NOT weaken the Esc exit-code assert.
 - Plan wording can be stale — read the code first; never rip out working arms.
 - Paddle control is R/S (keys[7]/keys[9]) — "A and D" wording is stale (standard layout: A->8/D->10).
 - evidence.sh ratchet is gated on the hash match, not the count — never bypass the hash check.
