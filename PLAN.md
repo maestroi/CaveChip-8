@@ -33,7 +33,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: strengthen weak ROM checks — record golden frames + exact pixel-hash for all 7 ROMs (logos 1/2; pass-style 3/4/5/6 with `--quirks test-suite`; beep 7 sound-state via `sound_max=18`) in `roms/` (git-ignored) and assert the exact hash in a test; `cargo test --test goldens` exit 0. Current checks are non-blank only.
 - [x] M2: check-milestones — `scripts/check-milestones.sh` runs the headless screenshots, asserts exit 0 + non-blank 64x32 + differ-from-blank per milestone, reports per-milestone PASS/FAIL.
 - [x] M3: `--input keys.txt` (frame number + key press/release) parsing + scripted key events in `chip8-cli`; `cargo test`.
-- [ ] M3: game run — br8kout title screen non-blank; record golden frame; `cargo test`.
+- [x] M3: game run — br8kout title screen non-blank; record golden frame; `cargo test`.
 - [ ] M3: game run — scripted moves + a shot → frame differs, non-blank; record golden frame; `cargo test`.
 - [ ] M4: TUI — `--tui` draws 64x32 screen with unicode half-blocks, ~60Hz timers, 1234/QWER/ASDF/ZXCV keypad, reads keyboard, exits on Esc (std-only, no external crates).
 - [ ] [ux] Tester pass over M2: run each ROM like a user (`cargo run --bin chip8-cli -- --frames N --screenshot …`), confirm logos/pass text render, note anything unreadable/broken in NOTES.md.
