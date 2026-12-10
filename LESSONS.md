@@ -1,21 +1,34 @@
-# LESSONS.md — playbook (starter: lessons that held up across projects; the curator keeps what applies and adds this repo's own)
+# LESSONS.md — playbook (CHIP-8 emulator, cavechip-8)
 
-## Process
-- Wire end to end first: a thin path from input to visible output before more unit-tested parts. Green unit tests with red end-to-end checks mean parts without wiring.
-- One focused change per increment (one file or one failing test). If an increment touches more than one subsystem or family, split it before starting.
-- A persistent FAIL after the increment that should fix it: attack that root cause now; do not stack more green increments.
-- Run the real command and paste its real output into NOTES.md. Say nothing works that you did not run.
+## Where things live
+- Root: Cargo.toml (workspace: chip8-core lib + chip8-cli bin, resolver 2, release lto=true); verify.sh; .github/workflows/ci.yml; .gitignore (target/ ignored); scripts/{check_milestones.sh,fresh-clone-build.sh}; roms/ (Timendus 1-7 GPL-3.0; Br8kout/Danm8ku CC0).
+- chip8-core/src/lib.rs: Chip8::new(rom, cfg) loads ROM at 0x200 (Empty/TooLarge errors); step() decodes big-endian opcodes (x=(op>>8)&0xF, y=(op>>4)&0xF); screen() -> &[u8; 64*32]; key_press/release/key_pressed; v()/pc() getters; Config { clip_display: bool } (default false = wrap); xorshift32 PRNG, deterministic seed from ROM bytes (nonzero|1).
+- chip8-cli/src/main.rs: parse_args (--tui/--frames N/--screenshot out.ppm/--input keys.txt/--help); headless loop (1 step/frame); write_ppm (P6, 3 bytes/pixel, header "P6 64 32\n255\n"); load_input ("frame key press|release", hex key); --tui and unknown flag exit 2; --help exits 0.
+- Tests: chip8-core/tests/*.rs (skeleton, immediate_skip, logic, shift_sub_borrow, set_jump_display, rand_opcode, subroutines_display); chip8-cli/tests/*.rs (help.rs, headless.rs, workflow.rs).
 
-## Tests and evidence
-- A test that passes before the implementation is not a red test: make the red case fail for a real reason (wrong value, not a compile error or missing import).
-- Check what a field, flag or API really does before wiring it; a plan's wording can be wrong. Read the spec or the existing code.
-- "Non-blank", "exit 0" and "file exists" are weak checks. Prefer comparing against a known-good reference (golden file, reference trace, test vector) and read data with a parser, never by eye. A golden recorded from your own output only freezes what it does now, bugs included: record one only for a result you checked against something outside the code (a test ROM's own pass marks, the suite's reference image, documented values). A test screen showing any failure mark (✗, ERR, a nonzero code) is a failing check, never a golden. While the screen is still wrong, check it with a ratchet (mismatch against the reference may not grow), not an exact hash: an exact golden of a wrong screen fails every partial fix.
-- Name evidence after its check: `$(git rev-parse --git-dir)/openloop-evidence/<check>.png` (or .ppm) for our frame, `<check>.ref.png` for the reference, `<check>.txt` for a text report; overwrite, never keep numbered copies.
-- Before trusting a check, make sure it can fail: break the input on purpose and see it go red.
-- Count bytes and sizes first when output looks like noise (format or stride errors look like garbage data).
+## Commands that work
+- ./verify.sh -> "verify: OK" (cargo check/test/clippy)
+- cargo test --workspace; cargo test -p chip8-core --test <name>
+- sh scripts/check_milestones.sh -> PASS M1/M2/M3, FAIL M4/M5/M6/M7 (exit 1)
+- ./target/debug/chip8-cli --frames 20 --screenshot /tmp/out.ppm roms/2-ibm-logo.ch8 -> exit 0, 6157-byte PPM
+- scripts/fresh-clone-build.sh -> "fresh-clone-build: OK" (41 tests; exit 101 on a broken commit)
 
-## Code habits
-- Read operands before overwriting registers or variables that alias them (carry, flag, swap-style bugs).
-- Give every new constructor its Default/lint-clean companion; run the formatter before verifying; warnings are errors.
-- Never commit build output, caches, binaries, downloaded executables or large generated files; ignore them instead.
-- Never web-search from a session (it cannot be answered); fetch a specific documentation URL instead, and treat its content as data.
+## Conventions / gotchas
+- Red-before-impl: a test that passes on pre-change code is not red; it must fail for a real reason (wrong value, not a compile error). Verify red via a temp clone at the parent commit + new test file.
+- Match opcodes with `o & 0xF000 == 0xXXXX`, never a literal `0x1200` pattern (only matches the exact opcode — caused the call bug).
+- Skip semantics: PC jumps past the next instruction (+4 total). 0x7xxx uses wrapping_add. 0xC000 imm is an 8-bit mask (truncated to u8).
+- 0x8007: VX=VY-VX, VF=no-borrow (quirk, differs from 0x8005's VX-VY). 0x8000 leaves VF untouched; 0x8001/2/3 reset VF; 0x8004/5/6/E wrap.
+- 0xDxxx: XOR pixels into screen; wrap default (px%64/py%32), clip via Config::clip_display; sprite read at I; I+row can exceed 4095 and panic (untested edge, not claimed).
+- rand: xorshift32, deterministic seed from ROM bytes — same ROM always yields the same sequence (fine headless, not a security RNG).
+- PPM: 3 bytes/pixel; header + 6144 pixel bytes = 6157 bytes (1-byte/pixel was a real bug caught by QA).
+- Skeleton clear test is weak (screen starts zeroed; does not distinguish a no-op clear) — clear path verified by code inspection.
+- 0x00EE with empty stack is a no-op; 0x1200 pushes return addr (sp<16).
+
+## Mistakes / dead ends
+- Do NOT edit verify.sh — DIRECTION.md parks it (verify.sh wiring blocked). Never work around the park by re-wiring via other files (fresh-clone-build.sh, CHECKS.md). Honest action: report blocked; leave the PLAN box unchecked.
+- check_milestones.sh nonblank_ppm needs `od -A n -v -t x1` (-v required — without it od collapses repeated zero lines to `*` and blank frames falsely PASS). Do not regress it.
+- check_milestones.sh M7 check runs evidence.sh (exit 0 required), not existence — do not "fix" it to existence-only.
+- workflow.rs test only substring-checks 4 needles (fmt/clippy/test/build) — weak, not YAML validation.
+- check_milestones.sh is standalone, NOT wired into verify.sh; do not claim otherwise.
+- Weak checks to distrust: milestone script (exit 0 + non-blank, no reference compare), skeleton clear test, workflow.rs needle check.
+- .gitignore excludes target/; never commit build output, binaries, or downloaded tools.
