@@ -85,12 +85,12 @@ fn sub_opcode_no_borrow() {
 #[test]
 fn shift_right_sets_vf_and_shifts() {
     let mut v = [0u8; 16];
-    v[0] = 0x80;
+    v[1] = 0x80;
     let cpu = run(0x8016, v);
     assert_eq!(cpu.v[0], 0x40);
     assert_eq!(cpu.v[0xF], 0);
     let mut v = [0u8; 16];
-    v[0] = 0x01;
+    v[1] = 0x01;
     let cpu = run(0x8016, v);
     assert_eq!(cpu.v[0], 0x00);
     assert_eq!(cpu.v[0xF], 1);
@@ -99,12 +99,12 @@ fn shift_right_sets_vf_and_shifts() {
 #[test]
 fn shift_left_sets_vf_and_shifts() {
     let mut v = [0u8; 16];
-    v[0] = 0x01;
+    v[1] = 0x01;
     let cpu = run(0x801E, v);
     assert_eq!(cpu.v[0], 0x02);
     assert_eq!(cpu.v[0xF], 0);
     let mut v = [0u8; 16];
-    v[0] = 0x80;
+    v[1] = 0x80;
     let cpu = run(0x801E, v);
     assert_eq!(cpu.v[0], 0x00);
     assert_eq!(cpu.v[0xF], 1);

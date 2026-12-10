@@ -27,7 +27,7 @@ Goal: Rust cargo workspace (`chip8-core` library + `chip8-cli` binary) that pass
 - [x] M2: 8xy draw opcode (with wrap/clip quirk) + unit tests.
 - [x] M2: display/timer tick + delay/sound timer opcodes (FX07, FX15, FX18, FX1E, FX1F) + unit tests.
 - [x] M2: stack + keypad opcodes (CALL, RET, FX0A, FX1A) + unit tests.
-- [ ] M2: quirks config (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) with test-suite defaults; quirks test ROM path; unit test.
+- [x] M2: quirks config (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) with test-suite defaults; quirks test ROM path; unit test.
 - [ ] M2: run ROMs 1–4 headless, verify each renders non-blank and shows pass text/logo; record golden frames + hashes in `roms/` (git-ignored).
 - [ ] M2: run ROMs 5–7 headless, verify each renders non-blank and shows pass text; record golden frames + hashes in `roms/` (git-ignored); add reference comparison script.
 - [ ] M2: check-milestones — `scripts/check-milestones.sh` runs the headless screenshots, asserts exit 0 + non-blank 64x32 + differ-from-blank per milestone, reports per-milestone PASS/FAIL.

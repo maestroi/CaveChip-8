@@ -3,15 +3,33 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Quirks {
     pub shift_reset_vf: bool,
+    pub shift_v_x_only: bool,
+    pub vf_reset_on_logic: bool,
     pub load_store_increment: bool,
     pub jump_with_offset: bool,
     pub wrap_clip: bool, // true = clip, false = wrap
+}
+
+impl Quirks {
+    /// Timendus test-suite defaults (CHIP-8): every quirk off, wrap not clip.
+    pub fn test_suite() -> Self {
+        Quirks {
+            shift_reset_vf: false,
+            shift_v_x_only: false,
+            vf_reset_on_logic: false,
+            load_store_increment: false,
+            jump_with_offset: false,
+            wrap_clip: false,
+        }
+    }
 }
 
 impl Default for Quirks {
     fn default() -> Self {
         Quirks {
             shift_reset_vf: false,
+            shift_v_x_only: false,
+            vf_reset_on_logic: false,
             load_store_increment: false,
             jump_with_offset: false,
             wrap_clip: true,
@@ -107,9 +125,24 @@ impl Cpu {
             0x7000 => self.v[x] = self.v[x].wrapping_add(nn),
             0x8000 => match op & 0x0F {
                 0x0 => self.v[x] = self.v[y],
-                0x1 => self.v[x] |= self.v[y],
-                0x2 => self.v[x] &= self.v[y],
-                0x3 => self.v[x] ^= self.v[y],
+                0x1 => {
+                    self.v[x] |= self.v[y];
+                    if self.quirks.vf_reset_on_logic {
+                        self.v[0xF] = 0;
+                    }
+                }
+                0x2 => {
+                    self.v[x] &= self.v[y];
+                    if self.quirks.vf_reset_on_logic {
+                        self.v[0xF] = 0;
+                    }
+                }
+                0x3 => {
+                    self.v[x] ^= self.v[y];
+                    if self.quirks.vf_reset_on_logic {
+                        self.v[0xF] = 0;
+                    }
+                }
                 0x4 => {
                     let r = self.v[x] as u16 + self.v[y] as u16;
                     self.v[0xF] = if r > 0xFF { 1 } else { 0 };
@@ -121,9 +154,15 @@ impl Cpu {
                     self.v[x] = r as u8;
                 }
                 0x6 => {
-                    let b = self.v[x] & 1;
-                    self.v[0xF] = b;
-                    self.v[x] >>= 1;
+                    if self.quirks.shift_v_x_only {
+                        let b = self.v[x] & 1;
+                        self.v[x] >>= 1;
+                        self.v[0xF] = b;
+                    } else {
+                        let b = self.v[y] & 1;
+                        self.v[x] = self.v[y] >> 1;
+                        self.v[0xF] = b;
+                    }
                     if self.quirks.shift_reset_vf {
                         self.v[0xF] = 0;
                     }
@@ -134,9 +173,15 @@ impl Cpu {
                     self.v[x] = r as u8;
                 }
                 0xE => {
-                    let b = (self.v[x] >> 7) & 1;
-                    self.v[0xF] = b;
-                    self.v[x] <<= 1;
+                    if self.quirks.shift_v_x_only {
+                        let b = (self.v[x] >> 7) & 1;
+                        self.v[x] <<= 1;
+                        self.v[0xF] = b;
+                    } else {
+                        let b = (self.v[y] >> 7) & 1;
+                        self.v[x] = self.v[y] << 1;
+                        self.v[0xF] = b;
+                    }
                     if self.quirks.shift_reset_vf {
                         self.v[0xF] = 0;
                     }

@@ -3,7 +3,7 @@ use std::fs;
 use std::process::ExitCode;
 
 fn usage() -> ! {
-    eprintln!("usage: chip8-cli --frames N --screenshot out.ppm <rom>");
+    eprintln!("usage: chip8-cli --frames N --screenshot out.ppm [--quirks test-suite] <rom>");
     std::process::exit(2);
 }
 
@@ -12,6 +12,7 @@ fn main() -> ExitCode {
     let mut frames: Option<usize> = None;
     let mut screenshot: Option<String> = None;
     let mut rom: Option<String> = None;
+    let mut quirks: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -22,6 +23,10 @@ fn main() -> ExitCode {
             "--screenshot" => {
                 i += 1;
                 screenshot = args.get(i).cloned();
+            }
+            "--quirks" => {
+                i += 1;
+                quirks = args.get(i).cloned();
             }
             s if !s.starts_with("--") => {
                 rom = Some(s.to_string());
@@ -41,6 +46,18 @@ fn main() -> ExitCode {
     });
     let mut cpu = chip8_core::Cpu::new();
     cpu.load_rom(&rom_bytes);
+    match quirks.as_deref() {
+        Some("test-suite") => {
+            // force CHIP-8 selection (value 1) for the Timendus quirks test ROM
+            cpu.memory[0x1FF] = 1;
+            cpu.quirks = chip8_core::Quirks::test_suite();
+        }
+        Some(other) => {
+            eprintln!("unknown quirks config: {other}");
+            std::process::exit(2);
+        }
+        None => {}
+    }
     let mut max_sound = 0u8;
     for _ in 0..frames {
         cpu.run_frame(500);
