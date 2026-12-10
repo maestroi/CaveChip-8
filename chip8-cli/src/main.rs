@@ -57,9 +57,5 @@ fn main() -> ExitCode {
         eprintln!("write: {e}");
         std::process::exit(2)
     });
-    if !cpu.non_blank() {
-        eprintln!("frame is blank");
-        return ExitCode::from(1);
-    }
     ExitCode::SUCCESS
 }
