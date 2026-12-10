@@ -1,3 +1,3 @@
-**Focus:** Nothing new — all ground-truth checks pass (evidence.sh min held at 520, goldens 7/7 exact-hash, check-milestones all PASS incl M3 gameplay hash + M4 pty, verify.sh OK). Prove the M5 residual honestly: `sh scripts/evidence.sh` exit 0 + verify.sh green, then leave it unchecked.
+**Focus:** Nothing new — all ground-truth checks pass (evidence.sh min held at 520, goldens 7/7 exact-hash, check-milestones all PASS incl M3/M4-pty, verify.sh OK). Prove the M5 residual honestly: `sh scripts/evidence.sh` exit 0 + verify.sh green, then leave the M5 literal leg unchecked.
 **Parked:** Do not edit verify.sh (protected; editing aborts the session) and do not start new feature work; the M5 literal 'runs from verify.sh' leg is the only unchecked item and is blocked — CI runs evidence.sh instead.
 **Watch:** No recurring failure pattern; no open root cause. Do not weaken or re-run passing checks.
