@@ -29,3 +29,5 @@
 - **scripted key input (M3)**: `cargo test -p chip8-cli --test input` — exit 0 (2 tests: scripted key press changes br8kout frame vs baseline; bad key in keys.txt exits 2 with "bad key" on stderr; red pre-fix: both fail on unrecognized --input).
 - **br8kout title frame (M3)**: `cargo test -p chip8-core --test br8kout_title` — exit 0 (title screen non-blank + exact FNV-1a 0xf5a53a95f3431e66 vs roms/br8kout-golden.ppm; red verified: wrong hash fails).
 - **br8kout gameplay frame (M3)**: `cargo test -p chip8-core --test br8kout_gameplay` — exit 0 (non-blank, differs from title 0xf5a53a95f3431e66, exact FNV-1a 0xdf7f0bc36d43136 vs roms/br8kout-gameplay.ppm recorded via `cargo run --bin chip8-cli -- --frames 200 --screenshot /tmp/game.ppm --input keys.txt roms/br8kout.ch8`; red verified: wrong hash fails).
+
+- **check-milestones M3 (scripted gameplay)**: `sh scripts/check-milestones.sh` — exit 0; M3 PASS (exit 0, 64x32 PPM, 13/2048 px non-blank, FNV-1a 0x0df7f0bc36d43136 == roms/br8kout-gameplay.ppm golden, differs from title 0xf5a53a95f3431e66); M4 SKIP (no --tui). Red verified: corrupted golden -> FAIL M3, exit 1.

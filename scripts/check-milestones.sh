@@ -37,7 +37,7 @@ h = 0xcbf29ce484222325
 for i in range(2048):
     h ^= 1 if pix[i*3] > 0 else 0
     h = (h * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
-print(f"{h:#018x}")
+print(f"0x{h:016x}")
 PY
 }
 
@@ -87,8 +87,32 @@ check_rom 5 120 "--quirks test-suite" "0x441378324f3d7925" ""
 check_rom 6 120 "--quirks test-suite" "0x08681fb9fa8be425" ""
 check_rom 7 120 "" "" "blank"
 
-# --- M3/M4: not implemented ---
-report M3 SKIP "no --input yet"
+# --- M3: scripted gameplay ---
+GAMEPLAY_HASH="0x0df7f0bc36d43136"
+game_out="$TMP/br8kout-gameplay.ppm"
+game_stdout="$(cargo run --quiet --bin chip8-cli -- --frames 200 --screenshot "$game_out" --input keys.txt roms/br8kout.ch8 2>&1)"
+game_rc=$?
+if [ $game_rc -ne 0 ]; then
+  report M3 FAIL "CLI exit $game_rc"
+elif [ ! -f "$game_out" ]; then
+  report M3 FAIL "no screenshot written"
+elif ! head -2 "$game_out" | grep -q 'P6' || ! head -2 "$game_out" | tail -1 | grep -q '64 32'; then
+  report M3 FAIL "not a 64x32 P6 PPM"
+else
+  ghash="$(fnv_hash "$game_out")"
+  gnonblank="$(python3 - "$game_out" <<'PY'
+import sys
+data = open(sys.argv[1],'rb').read()
+hdr_end = data.index(b'\n255\n')+5
+print(sum(1 for i in range(0,len(data[hdr_end:]),3) if data[hdr_end+i] > 0))
+PY
+)"
+  if [ "$gnonblank" -eq 0 ]; then report M3 FAIL "frame blank (0/2048 px)"
+  elif [ "$ghash" != "$GAMEPLAY_HASH" ]; then report M3 FAIL "hash $ghash != golden $GAMEPLAY_HASH"
+  else report M3 PASS "exit 0, 64x32, $gnonblank/2048 px, hash $ghash"; fi
+fi
+
+# --- M4: not implemented ---
 report M4 SKIP "no --tui yet"
 
 if [ "$fail" -ne 0 ]; then
