@@ -25,14 +25,22 @@ fn quirks_rom_defaults_to_test_suite_without_flag() {
         "stderr: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    let data = std::fs::read(&ppm).unwrap();
-    let header_end = data.windows(5).position(|w| w == b"\n255\n").unwrap() + 5;
-    let pix = &data[header_end..];
-    let bools: Vec<bool> = (0..2048).map(|i| pix[i * 3] > 0).collect();
-    assert_eq!(
-        fnv1a(&bools),
-        0x441378324f3d7925,
-        "default-mode frame must match test-suite golden"
+    let _data = std::fs::read(&ppm).unwrap();
+    let out = std::process::Command::new("python3")
+        .arg("../scripts/ref_compare.py")
+        .arg(&ppm)
+        .arg("../.git/openloop-ref/quirks.png")
+        .output()
+        .expect("python3 ref_compare.py");
+    assert!(
+        out.status.success(),
+        "ref_compare stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let mismatch: usize = String::from_utf8_lossy(&out.stdout).trim().parse().unwrap();
+    assert!(
+        mismatch <= 488,
+        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 488"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

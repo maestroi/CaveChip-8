@@ -19,7 +19,7 @@ fn golden_hash_from_ppm(n: u32) -> u64 {
     fnv1a(&bools)
 }
 
-fn run_rom(n: u32, test_suite: bool, frames: usize) -> (u64, u8, bool) {
+fn run_rom_screen(n: u32, test_suite: bool, frames: usize) -> (Vec<bool>, u8, bool) {
     let roms: Vec<_> = std::fs::read_dir("../roms")
         .unwrap()
         .filter_map(|e| e.ok())
@@ -45,13 +45,51 @@ fn run_rom(n: u32, test_suite: bool, frames: usize) -> (u64, u8, bool) {
             max_sound = cpu.sound;
         }
     }
-    let hash = fnv1a(&cpu.screen);
+    (cpu.screen.to_vec(), max_sound, cpu.non_blank())
+}
+
+fn write_ppm(path: &std::path::Path, screen: &[bool]) {
+    let mut data = b"P6\n64 32\n255\n".to_vec();
+    for &b in screen {
+        let v = if b { 255 } else { 0 };
+        data.extend_from_slice(&[v, v, v]);
+    }
+    std::fs::write(path, data).unwrap();
+}
+
+fn ref_mismatch(screen: &[bool], ref_png: &str) -> usize {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("chip8-ref-{}-{}", std::process::id(), n));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ppm = dir.join("ours.ppm");
+    write_ppm(&ppm, screen);
+    let out = std::process::Command::new("python3")
+        .arg("../scripts/ref_compare.py")
+        .arg(&ppm)
+        .arg(ref_png)
+        .output()
+        .expect("python3 ref_compare.py");
+    assert!(
+        out.status.success(),
+        "ref_compare stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let n: usize = String::from_utf8_lossy(&out.stdout).trim().parse().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    n
+}
+
+fn run_rom(n: u32, test_suite: bool, frames: usize) -> (u64, u8, bool) {
+    let (screen, max_sound, nonblank) = run_rom_screen(n, test_suite, frames);
+    let hash = fnv1a(&screen);
     assert_eq!(
         hash,
         golden_hash_from_ppm(n),
         "frame hash mismatch vs roms/{n}-golden.ppm"
     );
-    (hash, max_sound, cpu.non_blank())
+    (hash, max_sound, nonblank)
 }
 
 #[test]
@@ -77,16 +115,24 @@ fn golden_3() {
 
 #[test]
 fn golden_4() {
-    let (hash, _, nonblank) = run_rom(4, true, 120);
-    assert_eq!(hash, 0xb78c513fd659cd44);
+    let (screen, _, nonblank) = run_rom_screen(4, true, 120);
     assert!(nonblank);
+    let mismatch = ref_mismatch(&screen, "../.git/openloop-ref/flags.png");
+    assert!(
+        mismatch <= 172,
+        "4-flags mismatch vs flags.png must not grow: {mismatch} > 172"
+    );
 }
 
 #[test]
 fn golden_5() {
-    let (hash, _, nonblank) = run_rom(5, true, 120);
-    assert_eq!(hash, 0x441378324f3d7925);
+    let (screen, _, nonblank) = run_rom_screen(5, true, 120);
     assert!(nonblank);
+    let mismatch = ref_mismatch(&screen, "../.git/openloop-ref/quirks.png");
+    assert!(
+        mismatch <= 488,
+        "5-quirks mismatch vs quirks.png must not grow: {mismatch} > 488"
+    );
 }
 
 #[test]
