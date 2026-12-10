@@ -3,8 +3,8 @@
 /// Quirks configuration. Defaults are the naive CHIP-8 semantics; quirks land in later increments.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Config {
-    // placeholder; quirks (shift, load/store increment, jump offset, vF reset, wrap/clip)
-    // are added in later increments.
+    /// When true, 0xDxxx clips sprites at the screen edge instead of wrapping.
+    pub clip_display: bool,
 }
 
 /// One of 16 CHIP-8 keys (nibble 0..=15).
@@ -107,7 +107,9 @@ impl Chip8 {
             screen: [0; 64 * 32],
             keys: [false; 16],
             _cfg: cfg,
-            rng: rom.iter().fold(0x9E3779B9u32, |a, &b| a.wrapping_mul(0x01000193).wrapping_add(b as u32)) | 1,
+            rng: rom.iter().fold(0x9E3779B9u32, |a, &b| {
+                a.wrapping_mul(0x01000193).wrapping_add(b as u32)
+            }) | 1,
         })
     }
 
@@ -227,13 +229,28 @@ impl Chip8 {
                     let byte = self.memory[(self.i + row) as usize];
                     for bit in 0..8u8 {
                         if byte & (0x80 >> bit) != 0 {
-                            let px = (vx + bit as u16) % 64;
-                            let py = (vy + row) % 32;
-                            self.screen[py as usize * 64 + px as usize] ^= 1;
+                            let px = vx + bit as u16;
+                            let py = vy + row;
+                            if self._cfg.clip_display {
+                                if px < 64 && py < 32 {
+                                    self.screen[py as usize * 64 + px as usize] ^= 1;
+                                }
+                            } else {
+                                let px = px % 64;
+                                let py = py % 32;
+                                self.screen[py as usize * 64 + px as usize] ^= 1;
+                            }
                         }
                     }
                 }
                 self.pc = addr;
+            }
+            o if o & 0xF000 == 0x1000 => {
+                if self.sp < 16 {
+                    self.stack[self.sp as usize] = addr;
+                    self.sp += 1;
+                }
+                self.pc = imm12;
             }
             0x00EE if self.sp > 0 => {
                 self.sp -= 1;

@@ -34,7 +34,9 @@ fn or_sets_bits() {
 fn and_masks_bits() {
     let rom = build_rom(&[0x6F01, 0x6005, 0x6110, 0x8012]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..4 { chip.step(); }
+    for _ in 0..4 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0x00);
     assert_eq!(chip.v(15), 0, "VF reset by AND");
 }
@@ -43,7 +45,9 @@ fn and_masks_bits() {
 fn xor_flips_bits() {
     let rom = build_rom(&[0x6005, 0x6110, 0x8013]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..3 { chip.step(); }
+    for _ in 0..3 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0x15);
     assert_eq!(chip.v(15), 0);
 }
@@ -53,7 +57,9 @@ fn add_carries_and_wraps() {
     // V0=0xF0, V1=0x20 -> V0=0x10, VF=1
     let rom = build_rom(&[0x60F0, 0x6120, 0x8014]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..3 { chip.step(); }
+    for _ in 0..3 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0x10);
     assert_eq!(chip.v(15), 1);
 }
@@ -62,7 +68,9 @@ fn add_carries_and_wraps() {
 fn add_no_carry_clears_vf() {
     let rom = build_rom(&[0x6005, 0x6106, 0x8014]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..3 { chip.step(); }
+    for _ in 0..3 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0x0B);
     assert_eq!(chip.v(15), 0);
 }
@@ -72,7 +80,9 @@ fn sub_sets_vf_without_borrow() {
     // V0=0x10, V1=0x05 -> V0=0x0B, VF=1
     let rom = build_rom(&[0x6010, 0x6105, 0x8015]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..3 { chip.step(); }
+    for _ in 0..3 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0x0B);
     assert_eq!(chip.v(15), 1);
 }
@@ -82,7 +92,9 @@ fn sub_borrow_clears_vf_and_wraps() {
     // V0=0x05, V1=0x10 -> V0=0xF5, VF=0
     let rom = build_rom(&[0x6005, 0x6110, 0x8015]);
     let mut chip = Chip8::new(&rom, Config::default()).unwrap();
-    for _ in 0..3 { chip.step(); }
+    for _ in 0..3 {
+        chip.step();
+    }
     assert_eq!(chip.v(0), 0xF5);
     assert_eq!(chip.v(15), 0);
 }
