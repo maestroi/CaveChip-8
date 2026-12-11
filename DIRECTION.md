@@ -1,9 +1,10 @@
-**Focus:** Build the workspace and get M1 green — `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`. Everything else is parked behind it.
-**Parked:** M2–M6 and both games — no milestone can be verified until chip8-core + chip8-cli exist; M6 evidence ratchet last; 5-quirks ROM never (non-goal).
-**Watch:** The workspace does not exist at all (no Cargo.toml, no source, stale `target/` leftover from a died-mid-run attempt). Do not build on stale target/; do not add features before M1/M2/M3 pass.
+**Focus:** Get the MVP running end to end: wire `scripts/evidence.sh` into `verify.sh` (M6) and fix the stuck br8kout game (M4). Proving command: `target/debug/chip8-cli --frames 400 --screenshot /tmp/br8.ppm --input /tmp/keys_br8.txt roms/br8kout.ch8` — frame after scripted key press must differ from the no-input frame in paddle position; plus `scripts/evidence.sh` exits 0.
+**Parked:** [ux] TUI tester runs, CI, M2/M3/M5 check-strengthening, and all polish — none of it is verifiable until the game runs and evidence exists. 5-quirks ROM never (non-goal).
+**Watch:** br8kout is stuck — paddle frozen at x30, 7 lit px, frame identical across frames and keys (even 2000 frames); the game/boot path is the root cause, not the CLI flags or tests. Do not polish around it.
 
 **Rulings:**
 - Quirks (shift, load/store increment, jump-with-offset, vF reset, wrap/clip): defaults chosen to make the two games play; quirks ROM (5-quirks.ch8) is a non-goal, do not chase it.
 - No external crates, no unsafe; std-only terminal/image output (GOAL.md constraint).
 - Evidence rule: nothing counts as working without real output pasted into NOTES.md; checks must be able to fail; a non-blank frame alone is not proof.
-- M1 (workspace build) is first; check-build meta item merged into each milestone's `(check: ...)`; CI parked after MVP.
+- M6 (scripts/evidence.sh) is the wiring precondition — it must exist and run from verify.sh before any feature work counts as done; it sits at the top of the unchecked items.
+- br8kout fix (M4) is the top failing check and goes before M2/M3/M5 strengthening and any [ux]/CI work.

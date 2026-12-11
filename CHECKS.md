@@ -1,11 +1,13 @@
 # CHECKS
 
-Nothing passes yet — the workspace (chip8-core/chip8-cli) is not built; every ground-truth command fails at `cargo build --workspace`. No checks are recorded as green until real output is pasted.
+Ground-truth checks run 2026-12-11 (exit 0 = pass):
 
-Pending ground-truth checks (none green):
-- M1: `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`
-- M2: `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8`
-- M3: `target/debug/chip8-cli --frames 120 --screenshot /tmp/corax.ppm roms/3-corax+.ch8` and `... /tmp/flags.ppm roms/4-flags.ch8`
-- M4: `target/debug/chip8-cli --frames 400 --screenshot /tmp/br8.ppm --input keys.txt roms/br8kout.ch8`
-- M5: `target/debug/chip8-cli --frames 400 --screenshot /tmp/danm8ku.ppm --input keys.txt roms/danm8ku.ch8`
-- M6: `scripts/evidence.sh` (missing)
+- **M1** (M1): `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm` — exit 0, valid non-blank 64x32 P6 frame. **Weak** (non-blank only).
+- **M2** (M2): `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` — exit 0, non-blank frame showing the IBM logo emblem (~230 lit px). **Weak** (non-blank only, no reference compare).
+- **M3** (M3): `target/debug/chip8-cli --frames 120 --screenshot /tmp/corax.ppm roms/3-corax+.ch8` and `... /tmp/flags.ppm roms/4-flags.ch8` — exit 0, non-blank frames (~563 / ~495 lit px). **Weak** (pass screen not verified against the suite's documented pass marker).
+- **M4** (M4): `target/debug/chip8-cli --frames 400 --screenshot /tmp/br8.ppm --input /tmp/keys_br8.txt roms/br8kout.ch8` — exit 0 but **FAILING**: game stuck, paddle frozen at x30, 7 lit px, identical across frames/keys.
+- **M5** (M5): `target/debug/chip8-cli --frames 400 --screenshot /tmp/danm8ku.ppm --input /tmp/keys_danm.txt roms/danm8ku.ch8` — exit 0, title screen renders (~294 lit px), 294 diff px after the scripted key press. **Weak** (start frame blank; non-blank/diff only).
+- **M6** (M6): `scripts/evidence.sh` — **FAILING**: script does not exist; evidence.min not present; not wired into verify.sh.
+- **verify.sh**: `./verify.sh` — exit 0 (fmt/clippy/test green, 1 smoke test passes).
+
+Weak checks: M1, M2, M3, M5 are non-blank/exit-0 only — none compare against a reference; strengthening increments are in PLAN.md.
