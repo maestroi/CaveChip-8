@@ -8,7 +8,7 @@ Target: `chip8-cli` — a Rust CHIP-8 emulator played in a terminal, over SSH: l
 
 ## MVP (user can really use it)
 
-- [ ] MVP: the real emulator — all opcodes (Octo quirks off), timers 60 Hz, keypad map, `chip8-cli` lists ROMs and plays one in the terminal (half-block render, status line, Esc/q quit), and `--headless` writes a screenshot; real programs (br8kout, danm8ku, test ROMs) run. (Check: `cargo run -- roms/br8kout.ch8` plays; `chip8-cli --headless --frames 300 --screenshot /tmp/br.ppm roms/br8kout.ch8` exits 0.)
+- [x] MVP: the real emulator — all opcodes (Octo quirks off), timers 60 Hz, keypad map, `chip8-cli` lists ROMs and plays one in the terminal (half-block render, status line, Esc/q quit), and `--headless` writes a screenshot; real programs (br8kout, danm8ku, test ROMs) run. (Check: `cargo run -- roms/br8kout.ch8` plays; `chip8-cli --headless --frames 300 --screenshot /tmp/br.ppm roms/br8kout.ch8` exits 0.)
 - [ ] [ux] MVP user pass: a tester runs `chip8-cli` like a person, blind to the author's notes — list ROMs, arrows+Enter, play Br8kout in the terminal, Esc back, Esc/q quits clean — and reports the experience (not only the checklist). (Check: tester reports playable; `--headless` screenshot of br8kout shows paddle/ball/bricks.)
 
 ## Milestones (one item per ACCEPTANCE.md milestone, in order)
