@@ -7,6 +7,7 @@ description = "CHIP-8 terminal emulator CLI"
 
 [dependencies]
 chip8-core = { path = "../chip8-core" }
+libc = "0.2"
 
 [[bin]]
 name = "chip8-cli"
