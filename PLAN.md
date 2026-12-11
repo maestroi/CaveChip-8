@@ -44,7 +44,7 @@ Build a check for every ACCEPTANCE.md milestone (script or command, recorded her
 
 ## Milestone checkboxes (one item per ACCEPTANCE.md milestone, in order)
 
-- [ ] M1 Workspace builds and runs headless (check: `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`) — create root `Cargo.toml` (workspace: chip8-core lib + chip8-cli bin, no external deps, no unsafe), `chip8-core/src/lib.rs`, `chip8-cli/src/main.rs`; this is the root dependency of everything else
+- [x] M1 Workspace builds and runs headless (check: `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`) — create root `Cargo.toml` (workspace: chip8-core lib + chip8-cli bin, no external deps, no unsafe), `chip8-core/src/lib.rs`, `chip8-cli/src/main.rs`; this is the root dependency of everything else
 - [ ] M2 IBM logo passes (check: `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8 && test -s /tmp/ibm.ppm` — non-blank frame, recognisable IBM logo)
 - [ ] M3 corax+ and flags pass (check: `target/debug/chip8-cli --frames 120 --screenshot /tmp/corax.ppm roms/3-corax+.ch8 && target/debug/chip8-cli --frames 120 --screenshot /tmp/flags.ppm roms/4-flags.ch8 && test -s /tmp/corax.ppm && test -s /tmp/flags.ppm` — each writes a non-blank pass-screen frame)
 - [ ] M4 Br8kout plays (headless proxy: `target/debug/chip8-cli --frames 400 --screenshot /tmp/br8.ppm --input keys.txt roms/br8kout.ch8` exits 0; frame differs from frame before the scripted key press in the paddle position)
