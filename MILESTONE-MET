@@ -1,0 +1,2 @@
+Check: cargo run -- --headless --frames 60 --screenshot /tmp/s.ppm roms/br8kout.ch8
+Output: exit=0, status line "P pause", /tmp/s.ppm = 2061 bytes (header + 64x32), 358 nonzero pixels
