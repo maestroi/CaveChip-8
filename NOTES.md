@@ -1,0 +1,3 @@
+- Skeleton increment done: core emulator (all Octo-off opcodes, timers tick once per frame, 0x0A wait stalls frame) + headless CLI (arg parse, PPM screenshot, exit 1 on bad ROM). `cargo run -- --headless --frames 60 --screenshot /tmp/s.ppm roms/br8kout.ch8` exits 0, 358 nonzero pixels in /tmp/s.ppm.
+- Bug found: fetch endianness (opcode was read little-endian; fixed to big-endian) — emulator drew 0 pixels before the fix.
+- Test gotcha: `chip8-core/tests` runs with cwd=crate root, so use manifest-dir relative paths for roms/.
