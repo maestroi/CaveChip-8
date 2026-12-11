@@ -1,2 +1,0 @@
-cargo run -- --headless --frames 60 --screenshot /tmp/s.ppm roms/br8kout.ch8
-=> exit 0, prints "P pause"; /tmp/s.ppm is 6157 bytes (P6 header + 6144 body), renders via openloop png (64x32 -> 512x256).

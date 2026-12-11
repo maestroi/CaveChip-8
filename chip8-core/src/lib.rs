@@ -231,10 +231,11 @@ impl Emulator {
                 h ^= h >> 17;
                 h ^= h << 5;
                 self.rng = h;
-                self.v[x] = (h >> 24) as u8;
+                self.v[x] = (h >> 24) as u8 & n;
             }
             0xD000 => {
-                let h = n as usize;
+                // sprite height is the low 4 bits of the opcode (Octo/CHIP-8)
+                let h = (opcode & 0x0F) as usize;
                 let x0 = self.v[x] as usize % SCREEN_W;
                 let y0 = self.v[y] as usize % SCREEN_H;
                 let mut vf = 0u8;
@@ -255,7 +256,7 @@ impl Emulator {
                             if self.screen[idx] {
                                 vf = 1;
                             }
-                            self.screen[idx] = bit == 1;
+                            self.screen[idx] = !self.screen[idx];
                         } else {
                             self.screen[idx] = false;
                         }
