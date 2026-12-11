@@ -44,17 +44,14 @@ Build a check for every ACCEPTANCE.md milestone (script or command, recorded her
 
 ## Milestone checkboxes (one item per ACCEPTANCE.md milestone, in order)
 
-- [ ] Build a check for each ACCEPTANCE.md milestone (M1–M6): one command/script per milestone recorded as the `(check: ...)` below, run before any feature work, so progress is measured not claimed
-- [ ] [devops] CI pipeline: `.github/workflows/ci.yml` (or equivalent) runs `cargo build --workspace`, `cargo test --workspace`, `cargo clippy`, `cargo fmt --check` from a fresh clone; version pinned in `Cargo.toml` (e.g. 0.1.0); `verify.sh` green on a fresh clone
-- [ ] M1 Workspace builds and runs headless (check: `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`)
+- [ ] M1 Workspace builds and runs headless (check: `cargo build --workspace && target/debug/chip8-cli --frames 1 --screenshot /tmp/f.ppm roms/2-ibm-logo.ch8 && test -s /tmp/f.ppm`) — create root `Cargo.toml` (workspace: chip8-core lib + chip8-cli bin, no external deps, no unsafe), `chip8-core/src/lib.rs`, `chip8-cli/src/main.rs`; this is the root dependency of everything else
 - [ ] M2 IBM logo passes (check: `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8 && test -s /tmp/ibm.ppm` — non-blank frame, recognisable IBM logo)
 - [ ] M3 corax+ and flags pass (check: `target/debug/chip8-cli --frames 120 --screenshot /tmp/corax.ppm roms/3-corax+.ch8 && target/debug/chip8-cli --frames 120 --screenshot /tmp/flags.ppm roms/4-flags.ch8 && test -s /tmp/corax.ppm && test -s /tmp/flags.ppm` — each writes a non-blank pass-screen frame)
-- [ ] [ux] M1–M3 real product: tester runs `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` and `--tui roms/2-ibm-logo.ch8` (headless + TUI) and reports
 - [ ] M4 Br8kout plays (headless proxy: `target/debug/chip8-cli --frames 400 --screenshot /tmp/br8.ppm --input keys.txt roms/br8kout.ch8` exits 0; frame differs from frame before the scripted key press in the paddle position)
 - [ ] M5 Danm8ku plays (headless proxy: `target/debug/chip8-cli --frames 400 --screenshot /tmp/danm8ku.ppm --input keys.txt roms/danm8ku.ch8` exits 0; frame differs from frame before the scripted key press)
 - [ ] M6 Evidence ratchet (check: `scripts/evidence.sh` exits 0, `frame.ppm` + `evidence.txt` saved under `$(git rev-parse --git-dir)/openloop-evidence/`, `verify.sh` exits 0)
 - [ ] [ux] M4 real frontend: tester runs `target/debug/chip8-cli --tui roms/br8kout.ch8` over SSH and reports (paddle moves, bricks disappear, score changes, Esc exits cleanly)
 - [ ] [ux] M5 real frontend: tester runs `target/debug/chip8-cli --tui roms/danm8ku.ch8` over SSH and reports (title screen, keypress starts, player moves and shoots)
+- [ ] [ux] M1–M3 real product: tester runs `target/debug/chip8-cli --frames 120 --screenshot /tmp/ibm.ppm roms/2-ibm-logo.ch8` and `--tui roms/2-ibm-logo.ch8` (headless + TUI) and reports
+- [ ] [devops] CI pipeline: `.github/workflows/ci.yml` (or equivalent) runs `cargo build --workspace`, `cargo test --workspace`, `cargo clippy`, `cargo fmt --check` from a fresh clone; version pinned in `Cargo.toml` (e.g. 0.1.0); `verify.sh` green on a fresh clone
 - [ ] [fix] only if a check above fails: one failing/weak check, fixed
-
-Note: M4/M5 items use the headless proxy check because their only in-repo check is "a game plays in the terminal"; the `[ux]` items after them send a tester to the real frontend. The check-build and `[devops]` items come first so the milestones are measured and a broken build/CI is caught early.
