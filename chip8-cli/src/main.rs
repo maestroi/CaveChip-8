@@ -106,7 +106,8 @@ fn main() -> ExitCode {
             let mut out = Vec::new();
             out.extend_from_slice(b"P6\n64 32\n255\n");
             for &p in &screen {
-                out.push(if p { 255 } else { 0 });
+                let v = if p { 255 } else { 0 };
+                out.extend_from_slice(&[v, v, v]);
             }
             if let Err(e) = fs::write(&path, &out) {
                 eprintln!("error: cannot write screenshot '{}': {}", path.display(), e);
