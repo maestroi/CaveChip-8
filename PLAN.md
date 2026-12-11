@@ -5,8 +5,6 @@ Target: `chip8-cli` — a Rust CHIP-8 emulator played in a terminal, over SSH: l
 ## Walking skeleton (thinnest path, product runs end to end)
 
 - [ ] Wire the stubbed CLI/core into a runnable emulator: implement `chip8-core/src/lib.rs` (Emulator: load, step_frame, screen, status line) and `chip8-cli/src/main.rs` (arg parse, headless PPM screenshot) so `cargo run -- --headless --frames 60 --screenshot /tmp/s.ppm roms/br8kout.ch8` writes a non-blank PPM and exits 0. (Check: that command exits 0 and /tmp/s.ppm is non-blank.)
-- [ ] [devops] CI + release + versioning near the start: GitHub Actions on push/PR (fmt/clippy/test/build), release workflow building linux x86_64 binary and publishing a GitHub Release with CHANGELOG notes on a `v*` tag (tag matches Cargo.toml version), and a fresh-clone build check (`git clone` into a temp dir, `cargo build --release`, run headless). (Check: `.github/workflows/` exists and `cargo test --workspace` passes from a fresh clone.)
-- [ ] [check] Build a measurable check for every ACCEPTANCE.md milestone up front: the `--headless`/screenshot/PPM command for each milestone (M1–M6) and the verify.sh gate, so progress is measured, not claimed. (Check: each `--headless` command below runs against all 9 ROMs without panic.)
 
 ## MVP (user can really use it)
 
