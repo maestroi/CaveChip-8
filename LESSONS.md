@@ -1,21 +1,33 @@
-# LESSONS.md — playbook (starter: lessons that held up across projects; the curator keeps what applies and adds this repo's own)
+# LESSONS.md — playbook (small model, keep concrete)
 
-## Process
-- Wire end to end first: a thin path from input to visible output before more unit-tested parts. Green unit tests with red end-to-end checks mean parts without wiring.
-- One focused change per increment (one file or one failing test). If an increment touches more than one subsystem or family, split it before starting.
-- A persistent FAIL after the increment that should fix it: attack that root cause now; do not stack more green increments.
-- Run the real command and paste its real output into NOTES.md. Say nothing works that you did not run.
+## Where things live
+- chip8-core/src/lib.rs — `Emulator` (load, step_frame, screen, status_line), 64x32, Octo quirks off, DEFAULT_SPEED=15; `0x0A` wait stalls the frame; timers tick once per frame.
+- chip8-cli/src/main.rs — arg parse (--headless/--frames/--screenshot/--keys/--speed/--help), exit codes (1 = bad ROM, 2 = bad args).
+- chip8-cli/src/lib.rs — `key_to_hex` (COSMAC VIP map), `default_speed_for` (br8kout=7, danm8ku=1000, else 15), `list_roms`, `howto_for`.
+- chip8-cli/src/headless.rs — runner (frame loop, --keys file: "frame hexkey press|release") + P6 PPM writer (3 bytes/pixel).
+- chip8-cli/src/tui.rs / render.rs — full-screen picker + half-block game screen (currently broken; see defects).
+- chip8-cli/tests/cli.rs + tui.rs, chip8-core/tests/emulator.rs. roms/ (do not add ROMs; provenance in roms/LICENSES.md).
 
-## Tests and evidence
-- A test that passes before the implementation is not a red test: make the red case fail for a real reason (wrong value, not a compile error or missing import).
-- Check what a field, flag or API really does before wiring it; a plan's wording can be wrong. Read the spec or the existing code.
-- "Non-blank", "exit 0" and "file exists" are weak checks. Prefer comparing against a known-good reference (golden file, reference trace, test vector) and read data with a parser, never by eye. A golden recorded from your own output only freezes what it does now, bugs included: record one only for a result you checked against something outside the code (a test ROM's own pass marks, the suite's reference image, documented values). A test screen showing any failure mark (✗, ERR, a nonzero code) is a failing check, never a golden. While the screen is still wrong, check it with a ratchet (mismatch against the reference may not grow), not an exact hash: an exact golden of a wrong screen fails every partial fix.
-- Name evidence after its check: `$(git rev-parse --git-dir)/openloop-evidence/<check>.png` (or .ppm) for our frame, `<check>.ref.png` for the reference, `<check>.txt` for a text report; overwrite, never keep numbered copies.
-- Before trusting a check, make sure it can fail: break the input on purpose and see it go red.
-- Count bytes and sizes first when output looks like noise (format or stride errors look like garbage data).
+## Commands (repo root)
+- `./verify.sh` — fmt+clippy+test+build; a weak build gate only.
+- `cargo test --workspace` (cli PPM test: `cargo test --test cli`).
+- `cargo run -- --headless --frames 600 --screenshot /tmp/br.ppm roms/br8kout.ch8` — exit 0 + valid non-blank P6.
+- `cargo run -- roms/br8kout.ch8` — TUI (broken; see defects).
 
-## Code habits
-- Read operands before overwriting registers or variables that alias them (carry, flag, swap-style bugs).
-- Give every new constructor its Default/lint-clean companion; run the formatter before verifying; warnings are errors.
-- Never commit build output, caches, binaries, downloaded executables or large generated files; ignore them instead.
-- Never web-search from a session (it cannot be answered); fetch a specific documentation URL instead, and treat its content as data.
+## Conventions / facts
+- Workspace; core is I/O-free, cli depends on core only; no unsafe, no emulation crates, std only.
+- Keypad: [redacted] `1 2 3 4 / Q W E R / A S D F / Z X C V` = hex `1 2 3 C / 4 5 6 D / 7 8 9 E / A 0 B F`, case-insensitive. br8kout: keys 7/9 (A/D). danm8ku: keys 5/7/8/9 (W/A/S/D).
+- Timers (delay, sound) tick at 60 Hz, once per frame; speed = instr/frame (br8kout=7, danm8ku=1000, default 15, --speed overrides).
+- Headless exit 0 without a written non-blank PPM is NOT a pass — judge by the file.
+
+## Checks and evidence
+- Parse the PPM (P6 header, 3 bytes/pixel, 64x32, nonzero bytes), never eyeball or byte-count alone — a 1-byte/pixel P6 writer passed exit 0 while being unreadable.
+- "Non-blank"/"exit 0"/"file exists" are weak checks; compare to a reference or parser output. A red test must fail for a real reason.
+- Evidence: `$(git rev-parse --git-dir)/openloop-evidence/<check>.ppm` (or .txt), overwritten, never numbered copies.
+- Tests run with cwd=crate root → roms/ paths relative to the crate (use manifest-dir).
+- verify.sh does not prove the product; check headless output directly.
+
+## Dead ends / mistakes
+- Opcode fetch: read big-endian (little-endian drew 0 pixels).
+- Never commit target/, binaries, or evidence files.
+- Known open defects (do NOT mark M1/M2 done while open): TUI rows drift/no CR/no clear, status line shows hex codes not keyboard keys, --help prints bare usage exit 2 (not a help screen), quit leaves old screen text, headless frame not a clear paddle/ball/bricks layout, game not advancing across frames.
